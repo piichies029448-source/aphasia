@@ -1,0 +1,2807 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RISP 呼称訓練サポート — 失語症リハビリテーション</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --font-sans: "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #f4f7f9;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card-visual-emoji {
+      font-size: clamp(7.2rem, 20vw, 11.5rem);
+      line-height: 1.05;
+      user-select: none;
+      filter: saturate(0.72) contrast(1.04) drop-shadow(0 4px 10px rgba(15, 23, 42, 0.06));
+    }
+    .lib-emoji-matte {
+      filter: saturate(0.72) contrast(1.04);
+    }
+    /* ActCard-inspired physical index card styling (adult clinical standard) */
+    .actcard-frame {
+      background: linear-gradient(180deg, #ffffff 0%, #fcfdfd 100%);
+      border: 1.5px solid #cbd5e1;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 8px 20px -8px rgba(15, 23, 42, 0.10),
+        0 2px 4px rgba(15, 23, 42, 0.04);
+      position: relative;
+    }
+    .actcard-frame::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      pointer-events: none;
+    }
+    .actcard-back-box {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.09);
+      position: relative;
+    }
+    .timer-bar-fill {
+      transition: width 80ms linear, background-color 200ms ease;
+    }
+    .pulse-ring {
+      animation: pulseBorder 1.1s ease-in-out infinite;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+          R
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight truncate">RISP 呼称訓練サポート</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Repeated, Increasingly-Speeded Production 臨床補助アプリ</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0" aria-label="メインナビゲーション">
+        <button id="nav-setup" type="button" class="nav-btn px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors bg-white text-teal-700 shadow-sm">
+          設定
+        </button>
+        <button id="nav-training" type="button" class="nav-btn px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors text-slate-600 hover:text-slate-900">
+          訓練
+        </button>
+        <button id="nav-results" type="button" class="nav-btn px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors text-slate-600 hover:text-slate-900">
+          結果
+        </button>
+        <button id="nav-library" type="button" class="nav-btn px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors text-slate-600 hover:text-slate-900">
+          カード集
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-6">
+
+    <!-- ==================== VIEW 1: SETUP ==================== -->
+    <section id="view-setup" class="space-y-5 fade-in">
+      <!-- Clinical Banner -->
+      <div class="bg-gradient-to-r from-teal-700 to-cyan-700 text-white rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">
+              厳密な制限時間統制・自動フィードバック
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold">「うーん…」で待ってしまう課題を、自動タイマーで解決</h2>
+            <p class="text-xs sm:text-sm text-teal-50/90 leading-relaxed max-w-2xl">
+              設定した秒数で自動的にタイムアップ音と正答文字を提示し、RISPの「誤答・時間超過時の3回音読」へスムーズに移行します。スタッフが口頭で区切る心理的負担を軽減します。
+            </p>
+          </div>
+          <button id="btn-quick-start" type="button" class="shrink-0 bg-white text-teal-800 hover:bg-teal-50 active:scale-[0.98] font-bold px-5 py-3 rounded-xl shadow transition flex items-center justify-center gap-2 text-sm sm:text-base">
+            <span>▶ 今の設定で訓練開始</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left Column: Core RISP Settings -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- Step 1: Frequency Selection -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-800">1. 語彙頻度帯を選択</h3>
+                <p class="text-xs text-slate-500">国立国語研究所（BCCWJ）の出現傾向を参考にした具体名詞セット</p>
+              </div>
+              <span id="setup-card-count-badge" class="text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-full shrink-0">
+                対象 100語
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+              <label for="toggle-illust-only" class="text-xs font-semibold text-slate-700 cursor-pointer flex items-center gap-1.5">
+                <span>🎨 アクトカード調イラスト収録語のみで出題</span>
+                <span id="illust-only-count" class="text-[10px] font-bold bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded-full">300語</span>
+              </label>
+              <input id="toggle-illust-only" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="freq-selector">
+              <button type="button" data-freq="high" class="freq-btn p-3 rounded-xl border-2 text-left transition border-teal-600 bg-teal-50/70">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-teal-900">高頻度</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1">日常基本語<br><span class="freq-count-high">100</span>語</p>
+              </button>
+              <button type="button" data-freq="mid" class="freq-btn p-3 rounded-xl border-2 text-left transition border-slate-200 bg-white hover:border-slate-300">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-slate-800">中頻度</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1">一般生活語<br><span class="freq-count-mid">100</span>語</p>
+              </button>
+              <button type="button" data-freq="low" class="freq-btn p-3 rounded-xl border-2 text-left transition border-slate-200 bg-white hover:border-slate-300">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-slate-800">低頻度</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1">専門・希少具象語<br><span class="freq-count-low">100</span>語</p>
+              </button>
+              <button type="button" data-freq="all" class="freq-btn p-3 rounded-xl border-2 text-left transition border-slate-200 bg-white hover:border-slate-300">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-slate-800">ミックス</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1">全頻度から出題<br><span class="freq-count-all">300</span>語</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Time Limit (Difficulty) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-800">2. 制限時間（難易度）を設定</h3>
+                <p class="text-xs text-slate-500">時間内に呼称できれば正答、超過すると自動で解答提示へ移行</p>
+              </div>
+              <span id="setup-time-badge" class="text-xs font-bold bg-slate-800 text-white px-2.5 py-1 rounded-full shrink-0">
+                3.0秒
+              </span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2.5" id="time-selector-main">
+              <button type="button" data-time="3" class="time-btn py-3.5 px-2 rounded-xl border-2 text-center transition border-teal-600 bg-teal-50 text-teal-900">
+                <div class="text-lg sm:text-xl font-extrabold">3秒</div>
+                <div class="text-[11px] text-teal-700 font-medium">標準RISP開始</div>
+              </button>
+              <button type="button" data-time="5" class="time-btn py-3.5 px-2 rounded-xl border-2 text-center transition border-slate-200 bg-white hover:border-slate-300 text-slate-800">
+                <div class="text-lg sm:text-xl font-extrabold">5秒</div>
+                <div class="text-[11px] text-slate-500">やや余裕あり</div>
+              </button>
+              <button type="button" data-time="7" class="time-btn py-3.5 px-2 rounded-xl border-2 text-center transition border-slate-200 bg-white hover:border-slate-300 text-slate-800">
+                <div class="text-lg sm:text-xl font-extrabold">7秒</div>
+                <div class="text-[11px] text-slate-500">導入・中等度</div>
+              </button>
+              <button type="button" data-time="10" class="time-btn py-3.5 px-2 rounded-xl border-2 text-center transition border-slate-200 bg-white hover:border-slate-300 text-slate-800">
+                <div class="text-lg sm:text-xl font-extrabold">10秒</div>
+                <div class="text-[11px] text-slate-500">ベースライン</div>
+              </button>
+            </div>
+
+            <!-- Collapsible Advanced RISP Step-down -->
+            <div class="pt-1">
+              <button id="toggle-advanced-time" type="button" class="text-xs font-medium text-teal-700 hover:text-teal-900 flex items-center gap-1">
+                <span id="advanced-time-arrow">▸</span>
+                <span>RISP原法ステップ（2.5秒〜1.0秒の高速化段階）を表示</span>
+              </button>
+              <div id="advanced-time-panel" class="hidden grid grid-cols-4 gap-2 mt-2.5 pt-2.5 border-t border-slate-100">
+                <button type="button" data-time="2.5" class="time-btn py-2 px-2 rounded-lg border-2 text-center transition border-slate-200 bg-white hover:border-slate-300 text-slate-700 text-sm font-bold">2.5秒</button>
+                <button type="button" data-time="2" class="time-btn py-2 px-2 rounded-lg border-2 text-center transition border-slate-200 bg-white hover:border-slate-300 text-slate-700 text-sm font-bold">2.0秒</button>
+                <button type="button" data-time="1.5" class="time-btn py-2 px-2 rounded-lg border-2 text-center transition border-slate-200 bg-white hover:border-slate-300 text-slate-700 text-sm font-bold">1.5秒</button>
+                <button type="button" data-time="1" class="time-btn py-2 px-2 rounded-lg border-2 text-center transition border-slate-200 bg-white hover:border-slate-300 text-slate-700 text-sm font-bold">1.0秒</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Category, Session Length & Order -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-3">3. カテゴリー・出題数・出題順</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label for="select-category" class="block text-xs font-semibold text-slate-600 mb-1.5">カテゴリー（ActCard風）</label>
+                <select id="select-category" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="all" selected>全カテゴリー</option>
+                </select>
+              </div>
+              <div>
+                <label for="select-count" class="block text-xs font-semibold text-slate-600 mb-1.5">1セットの出題数</label>
+                <select id="select-count" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="5">5問（お試し・ウォームアップ）</option>
+                  <option value="10" selected>10問（標準セット）</option>
+                  <option value="15">15問（中規模セット）</option>
+                  <option value="20">20問（しっかり訓練）</option>
+                  <option value="30">30問（RISP原法標準セット）</option>
+                  <option value="all">対象カードすべて</option>
+                </select>
+              </div>
+              <div>
+                <label for="select-order" class="block text-xs font-semibold text-slate-600 mb-1.5">出題順</label>
+                <select id="select-order" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="random" selected>ランダム（シャッフル）</option>
+                  <option value="kana">五十音順（アクトカード順）</option>
+                  <option value="mora-asc">モーラ数が少ない順</option>
+                  <option value="category">カテゴリー順</option>
+                  <option value="default">登録順（頻度番号順）</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Clinical Delivery Options -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-800">4. 臨床フィードバック設定</h3>
+              <p class="text-xs text-slate-500">患者様の焦りや特性に合わせて調整できます</p>
+            </div>
+
+            <!-- Timer Display Mode -->
+            <div>
+              <label for="select-timer-display" class="block text-xs font-semibold text-slate-700 mb-1.5">患者画面のタイマー表示</label>
+              <select id="select-timer-display" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="bar" selected>プログレスバーのみ（数値非表示・推奨）</option>
+                <option value="full">数値（残り秒数）＋バー表示</option>
+                <option value="hidden">タイマー非表示（音と自動解答提示のみ）</option>
+              </select>
+              <p class="text-[11px] text-slate-500 mt-1">※ RISP原法では秒数短縮を患者に意識させない工夫が推奨されます。</p>
+            </div>
+
+            <!-- Sound Cue -->
+            <div>
+              <label for="select-sound" class="block text-xs font-semibold text-slate-700 mb-1.5">タイムアップ音</label>
+              <div class="flex gap-2">
+                <select id="select-sound" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="chime" selected>やさしいチャイム音（圧迫感少）</option>
+                  <option value="beep">明瞭なビープ音（RISP原法風）</option>
+                  <option value="mute">無音（視覚提示のみ）</option>
+                </select>
+                <button id="btn-test-sound" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 shrink-0">
+                  🔊 試聴
+                </button>
+              </div>
+            </div>
+
+            <!-- Voice Recognition Auto-Scoring -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                    <span>🎙️ 音声認識で自動正誤判定</span>
+                    <span id="sr-support-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">確認中</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500">制限時間内に患者様が正答を言うと自動で正解判定して次へ進みます（手動ボタンも併用可）</p>
+                </div>
+                <input id="toggle-voice-judge" type="checkbox" checked class="mt-0.5 h-5 w-5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+              </div>
+
+              <div id="voice-judge-options" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <select id="select-voice-match" class="sm:col-span-8 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="flexible" selected>柔軟判定（「あ、いぬ」「いぬです」等も正答）</option>
+                  <option value="strict">厳密判定（単語のみ一致で正答）</option>
+                </select>
+                <button id="btn-test-mic" type="button" class="sm:col-span-4 px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+                  🎙️ マイク試聴
+                </button>
+              </div>
+              <p id="mic-test-status" class="hidden text-[11px] text-teal-700 bg-teal-50 border border-teal-100 rounded-lg px-2.5 py-1.5"></p>
+            </div>
+
+            <!-- Auto TTS -->
+            <div class="flex items-start justify-between gap-3 pt-1 border-t border-slate-100">
+              <div>
+                <div class="text-xs font-semibold text-slate-800">タイムアップ・誤答時に自動で音声読上げ</div>
+                <p class="text-[11px] text-slate-500">日本語音声で正答語を1回読み上げ、3回音読のモデルにします</p>
+              </div>
+              <input id="toggle-auto-tts" type="checkbox" checked class="mt-0.5 h-5 w-5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer shrink-0" />
+            </div>
+
+            <!-- Feedback Flow -->
+            <div class="pt-1 border-t border-slate-100">
+              <label for="select-advance-mode" class="block text-xs font-semibold text-slate-700 mb-1.5">解答提示後の進行方式</label>
+              <select id="select-advance-mode" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="manual-3x" selected>3回音読ガイド（スタッフが確認して次へ）</option>
+                <option value="auto-5s">完全オート送り（解答提示5秒後に自動で次問へ）</option>
+              </select>
+            </div>
+
+            <!-- Main Start CTA -->
+            <button id="btn-start-session" type="button" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
+              <span>▶ 訓練をスタートする</span>
+            </button>
+          </div>
+
+          <!-- Shortcut Guide -->
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 text-xs text-slate-600 space-y-2">
+            <div class="font-bold text-slate-700 flex items-center gap-1.5">
+              <span>⌨️ PC操作ショートカット（画面から目を離さず操作可能）</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div><kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-[11px]">Space</kbd> 正解 / 次へ</div>
+              <div><kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-[11px]">X</kbd> 誤答（解答表示）</div>
+              <div><kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-[11px]">1</kbd>〜<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-[11px]">3</kbd> 音読カウント</div>
+              <div><kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-[11px]">R</kbd> 音声読上げ / <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-[11px]">P</kbd> 停止</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: TRAINING ==================== -->
+    <section id="view-training" class="hidden space-y-4 fade-in">
+      <!-- Top Session Status Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2.5">
+          <span id="train-progress-text" class="text-sm font-extrabold text-slate-800">1 / 10</span>
+          <span id="train-freq-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">高頻度</span>
+          <span id="train-limit-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">制限 3.0秒</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-pause" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
+            ⏸ 一時停止
+          </button>
+          <button id="btn-abort" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">
+            終了
+          </button>
+        </div>
+      </div>
+
+      <!-- Patient-Facing Picture Card Stage -->
+      <div id="training-card-container" class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm overflow-hidden transition-colors">
+        <!-- Timer Progress Strip -->
+        <div id="timer-bar-wrapper" class="w-full h-3 bg-slate-100 overflow-hidden">
+          <div id="timer-bar-fill" class="timer-bar-fill h-full bg-teal-500 w-full"></div>
+        </div>
+
+        <div class="p-5 sm:p-8 flex flex-col items-center justify-center min-h-[340px] sm:min-h-[390px] relative">
+          <!-- Optional Numeric Countdown -->
+          <div id="timer-numeric-display" class="hidden absolute top-4 right-5 text-2xl sm:text-3xl font-black tabular-nums text-slate-700">
+            3.0<span class="text-sm font-semibold text-slate-400 ml-0.5">秒</span>
+          </div>
+
+          <!-- Paused Overlay -->
+          <div id="pause-overlay" class="hidden absolute inset-0 bg-white/95 backdrop-blur-sm z-20 flex flex-col items-center justify-center gap-4">
+            <div class="text-xl font-bold text-slate-700">一時停止中</div>
+            <button id="btn-resume" type="button" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow">
+              ▶ 再開する
+            </button>
+          </div>
+
+          <!-- Pre-start / Ready State (shown if user clicks Training tab directly) -->
+          <div id="training-empty-state" class="hidden text-center space-y-4 py-8">
+            <div class="text-4xl">🗂️</div>
+            <div class="text-base font-bold text-slate-700">まだ訓練セッションが開始されていません</div>
+            <p class="text-xs text-slate-500">設定画面から頻度帯と制限時間を選んで開始してください。</p>
+            <button id="btn-goto-setup-from-empty" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700">
+              設定画面へ戻る
+            </button>
+          </div>
+
+          <!-- Active Card Content -->
+          <div id="training-active-content" class="w-full flex flex-col items-center justify-center text-center space-y-5">
+            <!-- ActCard-inspired Front Visual Slot (125:75-ish clean white card, minimal distraction) -->
+            <div id="card-visual-box" class="actcard-frame w-full max-w-[440px] aspect-[5/3] rounded-2xl flex items-center justify-center overflow-hidden px-6 py-5 mx-auto">
+              <span id="card-visual-emoji" class="card-visual-emoji">🐶</span>
+              <img id="card-visual-img" src="" alt="絵カード" class="hidden w-full h-full object-contain bg-white" onerror="this.classList.add('hidden'); document.getElementById('card-visual-emoji').classList.remove('hidden');" />
+              <span id="card-index-corner" class="absolute bottom-3 right-4 text-[10px] font-mono font-semibold text-slate-300 tracking-wider select-none">H-01</span>
+            </div>
+
+            <!-- Phase A: Waiting for Patient Response -->
+            <div id="phase-prompt" class="space-y-2 w-full max-w-md">
+              <p class="text-base sm:text-lg font-bold text-slate-700">これは何ですか？</p>
+              <div id="sr-live-box" class="hidden mx-auto inline-flex flex-col items-center gap-1 bg-teal-50 border border-teal-200 rounded-xl px-4 py-2 min-w-[200px]">
+                <div class="flex items-center gap-1.5 text-[11px] font-bold text-teal-700">
+                  <span id="sr-dot" class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                  <span id="sr-status-label">音声認識中…</span>
+                </div>
+                <div id="sr-transcript-text" class="text-sm font-semibold text-slate-800 min-h-[1.25rem]">（お話しください）</div>
+              </div>
+              <p id="phase-prompt-sub" class="text-xs text-slate-400">時間内に呼称できたらスタッフが「⭕ 正解」を押してください</p>
+            </div>
+
+            <!-- Phase B: Feedback / 3x Repetition Guide (Shown on Timeout or Error) -->
+            <div id="phase-feedback" class="hidden w-full max-w-md space-y-4 fade-in">
+              <div class="flex items-center justify-center gap-2">
+                <span id="feedback-status-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">
+                  ⏰ 時間切れ — 一緒に3回音読しましょう
+                </span>
+              </div>
+
+              <!-- ActCard-inspired Back Face (Answer + Metadata Index) -->
+              <div class="actcard-back-box rounded-2xl overflow-hidden text-center">
+                <div class="flex items-center justify-between px-4 py-1.5 bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 tracking-wide">
+                  <span id="feedback-index-code" class="font-mono">NO. H-01</span>
+                  <span id="feedback-gojuon-tag">あ行 ・ 語頭「い」</span>
+                  <span id="feedback-freq-tag">高頻度</span>
+                </div>
+                <div class="px-5 py-4 space-y-1">
+                  <div id="feedback-reading" class="text-sm sm:text-base font-bold text-teal-700 tracking-[0.2em]">いぬ</div>
+                  <div id="feedback-word" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-wider">犬</div>
+                  <div id="feedback-meta" class="text-xs font-medium text-slate-500 pt-1.5">カテゴリー：動物 ／ 2モーラ</div>
+                </div>
+              </div>
+
+              <!-- 3x Repetition Tracker -->
+              <div id="rep-tracker-box" class="space-y-2.5">
+                <div class="text-xs font-semibold text-slate-600">3回音読チェック（タップして進める）</div>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <button type="button" data-rep="1" class="rep-btn py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm transition hover:border-teal-400">
+                    ① 1回目
+                  </button>
+                  <button type="button" data-rep="2" class="rep-btn py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm transition hover:border-teal-400">
+                    ② 2回目
+                  </button>
+                  <button type="button" data-rep="3" class="rep-btn py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm transition hover:border-teal-400">
+                    ③ 3回目
+                  </button>
+                </div>
+              </div>
+
+              <!-- Auto-advance countdown message -->
+              <div id="auto-advance-notice" class="hidden text-xs font-semibold text-teal-700">
+                あと <span id="auto-advance-sec">5</span> 秒で自動的に次のカードへ進みます…
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Discrete Therapist Control Bar -->
+      <div id="therapist-controls" class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+        <!-- Controls during Active Countdown -->
+        <div id="controls-answering" class="grid grid-cols-2 gap-3">
+          <button id="btn-mark-correct" type="button" class="py-4 sm:py-5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-base sm:text-lg shadow-sm transition flex items-center justify-center gap-2">
+            <span>⭕ 正解（次へ）</span>
+            <span class="hidden sm:inline text-xs font-normal bg-white/20 px-1.5 py-0.5 rounded">Space</span>
+          </button>
+          <button id="btn-mark-wrong" type="button" class="py-4 sm:py-5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-extrabold text-base sm:text-lg shadow-sm transition flex items-center justify-center gap-2">
+            <span>❌ 誤答（解答表示）</span>
+            <span class="hidden sm:inline text-xs font-normal bg-white/20 px-1.5 py-0.5 rounded">X</span>
+          </button>
+        </div>
+
+        <!-- Controls during Feedback / 3x Repetition -->
+        <div id="controls-feedback" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <button id="btn-speak-word" type="button" class="sm:col-span-4 py-3.5 px-4 rounded-xl border-2 border-teal-600 bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2">
+            <span>🔊 音声で読み上げ</span>
+          </button>
+          <button id="btn-next-card" type="button" class="sm:col-span-8 py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-sm transition flex items-center justify-center gap-2">
+            <span id="btn-next-card-label">次のカードへ進む →</span>
+            <span class="hidden sm:inline text-xs font-normal bg-white/20 px-1.5 py-0.5 rounded">Space</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS ==================== -->
+    <section id="view-results" class="hidden space-y-5 fade-in">
+      <div id="results-empty-state" class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+        <div class="text-4xl">📊</div>
+        <h3 class="text-base font-bold text-slate-700">まだ訓練結果がありません</h3>
+        <p class="text-xs text-slate-500">訓練を完了すると、正答率・反応時間グラフ・カルテ記載用サマリーが表示されます。</p>
+        <button id="btn-results-goto-setup" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700">
+          訓練を設定する
+        </button>
+      </div>
+
+      <div id="results-content" class="hidden space-y-5">
+        <!-- Header & Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">訓練結果サマリー</h2>
+            <p id="results-subtitle" class="text-xs text-slate-500">高頻度 ・ 制限時間 3.0秒 ・ 10問</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-retry-missed" type="button" class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              🔁 誤答・時間切れ語のみ再練習
+            </button>
+            <button id="btn-retry-same" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              ▶ 同じ条件でもう1セット
+            </button>
+            <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+              ⬇ CSV保存
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">時間内正答率</div>
+            <div id="kpi-accuracy" class="text-2xl sm:text-3xl font-extrabold text-teal-700 mt-1">0%</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">時間内正答数</div>
+            <div id="kpi-correct-count" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">0 / 0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">平均反応時間（正答）</div>
+            <div id="kpi-avg-rt" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">—</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-500">誤答・時間超過</div>
+            <div id="kpi-missed-count" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">0語</div>
+          </div>
+        </div>
+
+        <!-- Reaction Time Chart -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">語彙別 反応時間（秒）</h3>
+            <span class="text-[11px] text-slate-500">緑：時間内正答 ／ 赤：誤答・時間超過</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="rt-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Charting Summary Box -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-800">カルテ記載用サマリー</h3>
+            <button id="btn-copy-summary" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+              📋 テキストをコピー
+            </button>
+          </div>
+          <textarea id="chart-summary-text" rows="4" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm text-slate-700 font-mono leading-relaxed focus:outline-none"></textarea>
+        </div>
+
+        <!-- Detailed Item Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100">
+            <h3 class="text-sm font-bold text-slate-800">問題別ログ</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-4 font-semibold">#</th>
+                  <th class="py-2.5 px-4 font-semibold">語彙</th>
+                  <th class="py-2.5 px-4 font-semibold">頻度</th>
+                  <th class="py-2.5 px-4 font-semibold">モーラ</th>
+                  <th class="py-2.5 px-4 font-semibold">結果</th>
+                  <th class="py-2.5 px-4 font-semibold">反応時間</th>
+                  <th class="py-2.5 px-4 font-semibold">判定 / 認識語</th>
+                </tr>
+              </thead>
+              <tbody id="results-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: CARD LIBRARY ==================== -->
+    <section id="view-library" class="hidden space-y-5 fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">収録絵カード一覧（アクトカード式インデックス）</h2>
+            <p class="text-xs text-slate-500">頻度別・カテゴリー別・五十音順で整理できます。同梱の <code>images/</code> フォルダに <code>h01.jpg</code> 等のID名で画像を置くか、画面から個別・一括で差し替えできます。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <label for="input-bulk-images" class="cursor-pointer px-3.5 py-2 rounded-xl border border-teal-600 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs sm:text-sm font-bold transition">
+              📁 画像を一括紐付け
+            </label>
+            <input id="input-bulk-images" type="file" accept="image/*" multiple class="hidden" />
+            <button id="btn-open-add-modal" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              ＋ 新規カード追加
+            </button>
+          </div>
+        </div>
+
+        <!-- Hidden single-card image replacement input -->
+        <input id="input-replace-card-image" type="file" accept="image/*" class="hidden" />
+
+        <!-- Filter Bar -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-lib-freq="all" class="lib-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white">すべて</button>
+          <button type="button" data-lib-freq="high" class="lib-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">高頻度</button>
+          <button type="button" data-lib-freq="mid" class="lib-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">中頻度</button>
+          <button type="button" data-lib-freq="low" class="lib-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">低頻度</button>
+
+          <select id="lib-category-select" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="all">全カテゴリー</option>
+          </select>
+          <select id="lib-sort-select" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="default">番号順（頻度別）</option>
+            <option value="kana">五十音順</option>
+            <option value="mora-asc">モーラ数昇順</option>
+            <option value="category">カテゴリー順</option>
+          </select>
+          <input id="lib-search-input" type="text" placeholder="語彙・読み・カテゴリー検索..." class="ml-auto w-full sm:w-52 rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <!-- Card Grid -->
+        <div id="library-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Custom Card Modal -->
+  <div id="modal-add-card" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-800">カスタム絵カードを追加</h3>
+        <button id="btn-close-add-modal" type="button" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <form id="form-add-card" class="space-y-3">
+        <div>
+          <label for="input-card-word" class="block text-xs font-semibold text-slate-700 mb-1">単語（表記）*</label>
+          <input id="input-card-word" type="text" required placeholder="例：急須" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="input-card-reading" class="block text-xs font-semibold text-slate-700 mb-1">よみ（ひらがな）*</label>
+            <input id="input-card-reading" type="text" required placeholder="例：きゅうす" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="input-card-mora" class="block text-xs font-semibold text-slate-700 mb-1">モーラ数*</label>
+            <input id="input-card-mora" type="number" min="1" max="15" required value="4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="input-card-freq" class="block text-xs font-semibold text-slate-700 mb-1">頻度帯*</label>
+            <select id="input-card-freq" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="high">高頻度</option>
+              <option value="mid" selected>中頻度</option>
+              <option value="low">低頻度</option>
+            </select>
+          </div>
+          <div>
+            <label for="input-card-category" class="block text-xs font-semibold text-slate-700 mb-1">カテゴリー</label>
+            <input id="input-card-category" type="text" placeholder="例：日用品" value="カスタム" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div>
+          <label for="input-card-image" class="block text-xs font-semibold text-slate-700 mb-1">画像ファイル（任意・PNG/JPG）</label>
+          <input id="input-card-image" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100" />
+          <p class="text-[11px] text-slate-400 mt-1">画像を未選択の場合は絵文字またはテキストカードとして登録されます。</p>
+        </div>
+        <div>
+          <label for="input-card-emoji" class="block text-xs font-semibold text-slate-700 mb-1">代替絵文字（画像未選択時）</label>
+          <input id="input-card-emoji" type="text" value="🫖" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btn-cancel-add-modal" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">キャンセル</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">カードを追加</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== VOCABULARY DATASET (45 Concrete Nouns) ====================
+      // 国立国語研究所『現代日本語書き言葉均衡コーパス（BCCWJ）』の出現傾向を参考にした頻度帯分類
+      const DEFAULT_CARDS = [
+        {"id": "h01", "word": "犬", "reading": "いぬ", "mora": 2, "freq": "high", "category": "動物", "visual": "🐶"},
+        {"id": "h02", "word": "猫", "reading": "ねこ", "mora": 2, "freq": "high", "category": "動物", "visual": "🐱"},
+        {"id": "h03", "word": "鳥", "reading": "とり", "mora": 2, "freq": "high", "category": "動物", "visual": "🐦"},
+        {"id": "h04", "word": "魚", "reading": "さかな", "mora": 3, "freq": "high", "category": "動物", "visual": "🐟"},
+        {"id": "h05", "word": "馬", "reading": "うま", "mora": 2, "freq": "high", "category": "動物", "visual": "🐴"},
+        {"id": "h06", "word": "牛", "reading": "うし", "mora": 2, "freq": "high", "category": "動物", "visual": "🐄"},
+        {"id": "h07", "word": "豚", "reading": "ぶた", "mora": 2, "freq": "high", "category": "動物", "visual": "🐷"},
+        {"id": "h08", "word": "虫", "reading": "むし", "mora": 2, "freq": "high", "category": "生き物", "visual": "🐛"},
+        {"id": "h09", "word": "猿", "reading": "さる", "mora": 2, "freq": "high", "category": "動物", "visual": "🐒"},
+        {"id": "h10", "word": "熊", "reading": "くま", "mora": 2, "freq": "high", "category": "動物", "visual": "🐻"},
+        {"id": "h11", "word": "手", "reading": "て", "mora": 1, "freq": "high", "category": "身体", "visual": "✋"},
+        {"id": "h12", "word": "目", "reading": "め", "mora": 1, "freq": "high", "category": "身体", "visual": "👁️"},
+        {"id": "h13", "word": "耳", "reading": "みみ", "mora": 2, "freq": "high", "category": "身体", "visual": "👂"},
+        {"id": "h14", "word": "口", "reading": "くち", "mora": 2, "freq": "high", "category": "身体", "visual": "👄"},
+        {"id": "h15", "word": "鼻", "reading": "はな", "mora": 2, "freq": "high", "category": "身体", "visual": "👃"},
+        {"id": "h16", "word": "足", "reading": "あし", "mora": 2, "freq": "high", "category": "身体", "visual": "🦶"},
+        {"id": "h17", "word": "歯", "reading": "は", "mora": 1, "freq": "high", "category": "身体", "visual": "🦷"},
+        {"id": "h18", "word": "指", "reading": "ゆび", "mora": 2, "freq": "high", "category": "身体", "visual": "☝️"},
+        {"id": "h19", "word": "顔", "reading": "かお", "mora": 2, "freq": "high", "category": "身体", "visual": "🙂"},
+        {"id": "h20", "word": "心臓", "reading": "しんぞう", "mora": 4, "freq": "high", "category": "身体", "visual": "🫀"},
+        {"id": "h21", "word": "骨", "reading": "ほね", "mora": 2, "freq": "high", "category": "身体", "visual": "🦴"},
+        {"id": "h22", "word": "脳", "reading": "のう", "mora": 2, "freq": "high", "category": "身体", "visual": "🧠"},
+        {"id": "h23", "word": "花", "reading": "はな", "mora": 2, "freq": "high", "category": "自然", "visual": "🌸"},
+        {"id": "h24", "word": "太陽", "reading": "たいよう", "mora": 4, "freq": "high", "category": "自然", "visual": "☀️"},
+        {"id": "h25", "word": "月", "reading": "つき", "mora": 2, "freq": "high", "category": "自然", "visual": "🌙"},
+        {"id": "h26", "word": "星", "reading": "ほし", "mora": 2, "freq": "high", "category": "自然", "visual": "⭐"},
+        {"id": "h27", "word": "山", "reading": "やま", "mora": 2, "freq": "high", "category": "自然", "visual": "⛰️"},
+        {"id": "h28", "word": "川", "reading": "かわ", "mora": 2, "freq": "high", "category": "自然", "visual": "🏞️"},
+        {"id": "h29", "word": "海", "reading": "うみ", "mora": 2, "freq": "high", "category": "自然", "visual": "🌊"},
+        {"id": "h30", "word": "木", "reading": "き", "mora": 1, "freq": "high", "category": "自然", "visual": "🌳"},
+        {"id": "h31", "word": "雨", "reading": "あめ", "mora": 2, "freq": "high", "category": "自然", "visual": "🌧️"},
+        {"id": "h32", "word": "雪", "reading": "ゆき", "mora": 2, "freq": "high", "category": "自然", "visual": "❄️"},
+        {"id": "h33", "word": "雲", "reading": "くも", "mora": 2, "freq": "high", "category": "自然", "visual": "☁️"},
+        {"id": "h34", "word": "火", "reading": "ひ", "mora": 1, "freq": "high", "category": "自然", "visual": "🔥"},
+        {"id": "h35", "word": "石", "reading": "いし", "mora": 2, "freq": "high", "category": "自然", "visual": "🪨"},
+        {"id": "h36", "word": "葉", "reading": "は", "mora": 1, "freq": "high", "category": "自然", "visual": "🍃"},
+        {"id": "h37", "word": "森", "reading": "もり", "mora": 2, "freq": "high", "category": "自然", "visual": "🌲"},
+        {"id": "h38", "word": "水", "reading": "みず", "mora": 2, "freq": "high", "category": "飲食物", "visual": "💧"},
+        {"id": "h39", "word": "ご飯", "reading": "ごはん", "mora": 3, "freq": "high", "category": "飲食物", "visual": "🍚"},
+        {"id": "h40", "word": "パン", "reading": "ぱん", "mora": 2, "freq": "high", "category": "飲食物", "visual": "🍞"},
+        {"id": "h41", "word": "お茶", "reading": "おちゃ", "mora": 2, "freq": "high", "category": "飲食物", "visual": "🍵"},
+        {"id": "h42", "word": "肉", "reading": "にく", "mora": 2, "freq": "high", "category": "飲食物", "visual": "🥩"},
+        {"id": "h43", "word": "卵", "reading": "たまご", "mora": 3, "freq": "high", "category": "飲食物", "visual": "🥚"},
+        {"id": "h44", "word": "牛乳", "reading": "ぎゅうにゅう", "mora": 4, "freq": "high", "category": "飲食物", "visual": "🥛"},
+        {"id": "h45", "word": "酒", "reading": "さけ", "mora": 2, "freq": "high", "category": "飲食物", "visual": "🍶"},
+        {"id": "h46", "word": "塩", "reading": "しお", "mora": 2, "freq": "high", "category": "飲食物", "visual": "🧂"},
+        {"id": "h47", "word": "コーヒー", "reading": "こーひー", "mora": 4, "freq": "high", "category": "飲食物", "visual": "☕"},
+        {"id": "h48", "word": "米", "reading": "こめ", "mora": 2, "freq": "high", "category": "飲食物", "visual": "🌾"},
+        {"id": "h49", "word": "豆", "reading": "まめ", "mora": 2, "freq": "high", "category": "飲食物", "visual": "🫘"},
+        {"id": "h50", "word": "ケーキ", "reading": "けーき", "mora": 3, "freq": "high", "category": "飲食物", "visual": "🍰"},
+        {"id": "h51", "word": "寿司", "reading": "すし", "mora": 2, "freq": "high", "category": "飲食物", "visual": "🍣"},
+        {"id": "h52", "word": "ラーメン", "reading": "らーめん", "mora": 4, "freq": "high", "category": "飲食物", "visual": "🍜"},
+        {"id": "h53", "word": "ビール", "reading": "びーる", "mora": 3, "freq": "high", "category": "飲食物", "visual": "🍺"},
+        {"id": "h54", "word": "氷", "reading": "こおり", "mora": 3, "freq": "high", "category": "飲食物", "visual": "🧊"},
+        {"id": "h55", "word": "弁当", "reading": "べんとう", "mora": 4, "freq": "high", "category": "飲食物", "visual": "🍱"},
+        {"id": "h56", "word": "車", "reading": "くるま", "mora": 3, "freq": "high", "category": "乗り物", "visual": "🚗"},
+        {"id": "h57", "word": "電車", "reading": "でんしゃ", "mora": 3, "freq": "high", "category": "乗り物", "visual": "🚃"},
+        {"id": "h58", "word": "バス", "reading": "ばす", "mora": 2, "freq": "high", "category": "乗り物", "visual": "🚌"},
+        {"id": "h59", "word": "タクシー", "reading": "たくしー", "mora": 4, "freq": "high", "category": "乗り物", "visual": "🚕"},
+        {"id": "h60", "word": "トラック", "reading": "とらっく", "mora": 4, "freq": "high", "category": "乗り物", "visual": "🚚"},
+        {"id": "h61", "word": "新幹線", "reading": "しんかんせん", "mora": 6, "freq": "high", "category": "乗り物", "visual": "🚅"},
+        {"id": "h62", "word": "パトカー", "reading": "ぱとかー", "mora": 4, "freq": "high", "category": "乗り物", "visual": "🚓"},
+        {"id": "h63", "word": "救急車", "reading": "きゅうきゅうしゃ", "mora": 5, "freq": "high", "category": "乗り物", "visual": "🚑"},
+        {"id": "h64", "word": "消防車", "reading": "しょうぼうしゃ", "mora": 5, "freq": "high", "category": "乗り物", "visual": "🚒"},
+        {"id": "h65", "word": "家", "reading": "いえ", "mora": 2, "freq": "high", "category": "建物", "visual": "🏠"},
+        {"id": "h66", "word": "学校", "reading": "がっこう", "mora": 4, "freq": "high", "category": "建物", "visual": "🏫"},
+        {"id": "h67", "word": "病院", "reading": "びょういん", "mora": 4, "freq": "high", "category": "建物", "visual": "🏥"},
+        {"id": "h68", "word": "駅", "reading": "えき", "mora": 2, "freq": "high", "category": "建物", "visual": "🚉"},
+        {"id": "h69", "word": "店", "reading": "みせ", "mora": 2, "freq": "high", "category": "建物", "visual": "🏪"},
+        {"id": "h70", "word": "工場", "reading": "こうじょう", "mora": 4, "freq": "high", "category": "建物", "visual": "🏭"},
+        {"id": "h71", "word": "ホテル", "reading": "ほてる", "mora": 3, "freq": "high", "category": "建物", "visual": "🏨"},
+        {"id": "h72", "word": "銀行", "reading": "ぎんこう", "mora": 4, "freq": "high", "category": "建物", "visual": "🏦"},
+        {"id": "h73", "word": "橋", "reading": "はし", "mora": 2, "freq": "high", "category": "建物", "visual": "🌉"},
+        {"id": "h74", "word": "ビル", "reading": "びる", "mora": 2, "freq": "high", "category": "建物", "visual": "🏢"},
+        {"id": "h75", "word": "本", "reading": "ほん", "mora": 2, "freq": "high", "category": "日用品", "visual": "📖"},
+        {"id": "h76", "word": "時計", "reading": "とけい", "mora": 3, "freq": "high", "category": "日用品", "visual": "⏰"},
+        {"id": "h77", "word": "電話", "reading": "でんわ", "mora": 3, "freq": "high", "category": "日用品", "visual": "☎️"},
+        {"id": "h78", "word": "靴", "reading": "くつ", "mora": 2, "freq": "high", "category": "衣類", "visual": "👟"},
+        {"id": "h79", "word": "お金", "reading": "おかね", "mora": 3, "freq": "high", "category": "日用品", "visual": "💴"},
+        {"id": "h80", "word": "新聞", "reading": "しんぶん", "mora": 4, "freq": "high", "category": "日用品", "visual": "📰"},
+        {"id": "h81", "word": "手紙", "reading": "てがみ", "mora": 3, "freq": "high", "category": "日用品", "visual": "✉️"},
+        {"id": "h82", "word": "テレビ", "reading": "てれび", "mora": 3, "freq": "high", "category": "家電", "visual": "📺"},
+        {"id": "h83", "word": "パソコン", "reading": "ぱそこん", "mora": 4, "freq": "high", "category": "家電", "visual": "💻"},
+        {"id": "h84", "word": "スマホ", "reading": "すまほ", "mora": 3, "freq": "high", "category": "家電", "visual": "📱"},
+        {"id": "h85", "word": "信号", "reading": "しんごう", "mora": 4, "freq": "high", "category": "交通", "visual": "🚦"},
+        {"id": "h86", "word": "椅子", "reading": "いす", "mora": 2, "freq": "high", "category": "家具", "visual": "🪑"},
+        {"id": "h87", "word": "ベッド", "reading": "べっど", "mora": 3, "freq": "high", "category": "家具", "visual": "🛏️"},
+        {"id": "h88", "word": "ドア", "reading": "どあ", "mora": 2, "freq": "high", "category": "建物", "visual": "🚪"},
+        {"id": "h89", "word": "窓", "reading": "まど", "mora": 2, "freq": "high", "category": "建物", "visual": "🪟"},
+        {"id": "h90", "word": "服", "reading": "ふく", "mora": 2, "freq": "high", "category": "衣類", "visual": "👕"},
+        {"id": "h91", "word": "シャツ", "reading": "しゃつ", "mora": 2, "freq": "high", "category": "衣類", "visual": "👔"},
+        {"id": "h92", "word": "ズボン", "reading": "ずぼん", "mora": 3, "freq": "high", "category": "衣類", "visual": "👖"},
+        {"id": "h93", "word": "鞄", "reading": "かばん", "mora": 3, "freq": "high", "category": "日用品", "visual": "👜"},
+        {"id": "h94", "word": "紙", "reading": "かみ", "mora": 2, "freq": "high", "category": "文具", "visual": "📄"},
+        {"id": "h95", "word": "鉛筆", "reading": "えんぴつ", "mora": 4, "freq": "high", "category": "文具", "visual": "✏️"},
+        {"id": "h96", "word": "ペン", "reading": "ぺん", "mora": 2, "freq": "high", "category": "文具", "visual": "🖊️"},
+        {"id": "h97", "word": "薬", "reading": "くすり", "mora": 3, "freq": "high", "category": "医療", "visual": "💊"},
+        {"id": "h98", "word": "皿", "reading": "さら", "mora": 2, "freq": "high", "category": "食器", "visual": "🍽️"},
+        {"id": "h99", "word": "箸", "reading": "はし", "mora": 2, "freq": "high", "category": "食器", "visual": "🥢"},
+        {"id": "h100", "word": "写真", "reading": "しゃしん", "mora": 3, "freq": "high", "category": "日用品", "visual": "🖼️"},
+        {"id": "m01", "word": "林檎", "reading": "りんご", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🍎"},
+        {"id": "m02", "word": "バナナ", "reading": "ばなな", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🍌"},
+        {"id": "m03", "word": "人参", "reading": "にんじん", "mora": 4, "freq": "mid", "category": "飲食物", "visual": "🥕"},
+        {"id": "m04", "word": "みかん", "reading": "みかん", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🍊"},
+        {"id": "m05", "word": "苺", "reading": "いちご", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🍓"},
+        {"id": "m06", "word": "葡萄", "reading": "ぶどう", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🍇"},
+        {"id": "m07", "word": "西瓜", "reading": "すいか", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🍉"},
+        {"id": "m08", "word": "桃", "reading": "もも", "mora": 2, "freq": "mid", "category": "飲食物", "visual": "🍑"},
+        {"id": "m09", "word": "メロン", "reading": "めろん", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🍈"},
+        {"id": "m10", "word": "レモン", "reading": "れもん", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🍋"},
+        {"id": "m11", "word": "トマト", "reading": "とまと", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🍅"},
+        {"id": "m12", "word": "茄子", "reading": "なす", "mora": 2, "freq": "mid", "category": "飲食物", "visual": "🍆"},
+        {"id": "m13", "word": "じゃがいも", "reading": "じゃがいも", "mora": 4, "freq": "mid", "category": "飲食物", "visual": "🥔"},
+        {"id": "m14", "word": "玉ねぎ", "reading": "たまねぎ", "mora": 4, "freq": "mid", "category": "飲食物", "visual": "🧅"},
+        {"id": "m15", "word": "とうもろこし", "reading": "とうもろこし", "mora": 6, "freq": "mid", "category": "飲食物", "visual": "🌽"},
+        {"id": "m16", "word": "きゅうり", "reading": "きゅうり", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🥒"},
+        {"id": "m17", "word": "きのこ", "reading": "きのこ", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🍄"},
+        {"id": "m18", "word": "チーズ", "reading": "ちーず", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🧀"},
+        {"id": "m19", "word": "バター", "reading": "ばたー", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🧈"},
+        {"id": "m20", "word": "カレー", "reading": "かれー", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🍛"},
+        {"id": "m21", "word": "スパゲッティ", "reading": "すぱげってぃ", "mora": 5, "freq": "mid", "category": "飲食物", "visual": "🍝"},
+        {"id": "m22", "word": "おにぎり", "reading": "おにぎり", "mora": 4, "freq": "mid", "category": "飲食物", "visual": "🍙"},
+        {"id": "m23", "word": "餃子", "reading": "ぎょうざ", "mora": 3, "freq": "mid", "category": "飲食物", "visual": "🥟"},
+        {"id": "m24", "word": "ピザ", "reading": "ぴざ", "mora": 2, "freq": "mid", "category": "飲食物", "visual": "🍕"},
+        {"id": "m25", "word": "ハンバーガー", "reading": "はんばーがー", "mora": 6, "freq": "mid", "category": "飲食物", "visual": "🍔"},
+        {"id": "m26", "word": "アイスクリーム", "reading": "あいすくりーむ", "mora": 7, "freq": "mid", "category": "飲食物", "visual": "🍦"},
+        {"id": "m27", "word": "ペンギン", "reading": "ぺんぎん", "mora": 4, "freq": "mid", "category": "動物", "visual": "🐧"},
+        {"id": "m28", "word": "兎", "reading": "うさぎ", "mora": 3, "freq": "mid", "category": "動物", "visual": "🐰"},
+        {"id": "m29", "word": "象", "reading": "ぞう", "mora": 2, "freq": "mid", "category": "動物", "visual": "🐘"},
+        {"id": "m30", "word": "ライオン", "reading": "らいおん", "mora": 4, "freq": "mid", "category": "動物", "visual": "🦁"},
+        {"id": "m31", "word": "虎", "reading": "とら", "mora": 2, "freq": "mid", "category": "動物", "visual": "🐯"},
+        {"id": "m32", "word": "パンダ", "reading": "ぱんだ", "mora": 3, "freq": "mid", "category": "動物", "visual": "🐼"},
+        {"id": "m33", "word": "麒麟", "reading": "きりん", "mora": 3, "freq": "mid", "category": "動物", "visual": "🦒"},
+        {"id": "m34", "word": "羊", "reading": "ひつじ", "mora": 3, "freq": "mid", "category": "動物", "visual": "🐑"},
+        {"id": "m35", "word": "鶏", "reading": "にわとり", "mora": 4, "freq": "mid", "category": "動物", "visual": "🐔"},
+        {"id": "m36", "word": "蛙", "reading": "かえる", "mora": 3, "freq": "mid", "category": "生き物", "visual": "🐸"},
+        {"id": "m37", "word": "亀", "reading": "かめ", "mora": 2, "freq": "mid", "category": "生き物", "visual": "🐢"},
+        {"id": "m38", "word": "蛇", "reading": "へび", "mora": 2, "freq": "mid", "category": "生き物", "visual": "🐍"},
+        {"id": "m39", "word": "鯨", "reading": "くじら", "mora": 3, "freq": "mid", "category": "動物", "visual": "🐋"},
+        {"id": "m40", "word": "イルカ", "reading": "いるか", "mora": 3, "freq": "mid", "category": "動物", "visual": "🐬"},
+        {"id": "m41", "word": "蝶", "reading": "ちょう", "mora": 2, "freq": "mid", "category": "生き物", "visual": "🦋"},
+        {"id": "m42", "word": "蜂", "reading": "はち", "mora": 2, "freq": "mid", "category": "生き物", "visual": "🐝"},
+        {"id": "m43", "word": "蟻", "reading": "あり", "mora": 2, "freq": "mid", "category": "生き物", "visual": "🐜"},
+        {"id": "m44", "word": "蟹", "reading": "かに", "mora": 2, "freq": "mid", "category": "生き物", "visual": "🦀"},
+        {"id": "m45", "word": "蛸", "reading": "たこ", "mora": 2, "freq": "mid", "category": "生き物", "visual": "🐙"},
+        {"id": "m46", "word": "烏賊", "reading": "いか", "mora": 2, "freq": "mid", "category": "生き物", "visual": "🦑"},
+        {"id": "m47", "word": "傘", "reading": "かさ", "mora": 2, "freq": "mid", "category": "日用品", "visual": "☂️"},
+        {"id": "m48", "word": "鍵", "reading": "かぎ", "mora": 2, "freq": "mid", "category": "日用品", "visual": "🔑"},
+        {"id": "m49", "word": "眼鏡", "reading": "めがね", "mora": 3, "freq": "mid", "category": "日用品", "visual": "👓"},
+        {"id": "m50", "word": "鋏", "reading": "はさみ", "mora": 3, "freq": "mid", "category": "道具", "visual": "✂️"},
+        {"id": "m51", "word": "カメラ", "reading": "かめら", "mora": 3, "freq": "mid", "category": "日用品", "visual": "📷"},
+        {"id": "m52", "word": "帽子", "reading": "ぼうし", "mora": 3, "freq": "mid", "category": "衣類", "visual": "👒"},
+        {"id": "m53", "word": "蝋燭", "reading": "ろうそく", "mora": 4, "freq": "mid", "category": "日用品", "visual": "🕯️"},
+        {"id": "m54", "word": "財布", "reading": "さいふ", "mora": 3, "freq": "mid", "category": "日用品", "visual": "👛"},
+        {"id": "m55", "word": "歯ブラシ", "reading": "はぶらし", "mora": 4, "freq": "mid", "category": "日用品", "visual": "🪥"},
+        {"id": "m56", "word": "石鹸", "reading": "せっけん", "mora": 4, "freq": "mid", "category": "日用品", "visual": "🧼"},
+        {"id": "m57", "word": "鏡", "reading": "かがみ", "mora": 3, "freq": "mid", "category": "日用品", "visual": "🪞"},
+        {"id": "m58", "word": "手袋", "reading": "てぶくろ", "mora": 4, "freq": "mid", "category": "衣類", "visual": "🧤"},
+        {"id": "m59", "word": "靴下", "reading": "くつした", "mora": 4, "freq": "mid", "category": "衣類", "visual": "🧦"},
+        {"id": "m60", "word": "コート", "reading": "こーと", "mora": 3, "freq": "mid", "category": "衣類", "visual": "🧥"},
+        {"id": "m61", "word": "ドレス", "reading": "どれす", "mora": 3, "freq": "mid", "category": "衣類", "visual": "👗"},
+        {"id": "m62", "word": "ネクタイ", "reading": "ねくたい", "mora": 4, "freq": "mid", "category": "衣類", "visual": "👔"},
+        {"id": "m63", "word": "指輪", "reading": "ゆびわ", "mora": 3, "freq": "mid", "category": "装飾品", "visual": "💍"},
+        {"id": "m64", "word": "王冠", "reading": "おうかん", "mora": 4, "freq": "mid", "category": "装飾品", "visual": "👑"},
+        {"id": "m65", "word": "スプーン", "reading": "すぷーん", "mora": 4, "freq": "mid", "category": "食器", "visual": "🥄"},
+        {"id": "m66", "word": "フォーク", "reading": "ふぉーく", "mora": 3, "freq": "mid", "category": "食器", "visual": "🍴"},
+        {"id": "m67", "word": "包丁", "reading": "ほうちょう", "mora": 4, "freq": "mid", "category": "道具", "visual": "🔪"},
+        {"id": "m68", "word": "鍋", "reading": "なべ", "mora": 2, "freq": "mid", "category": "調理器具", "visual": "🍲"},
+        {"id": "m69", "word": "フライパン", "reading": "ふらいぱん", "mora": 5, "freq": "mid", "category": "調理器具", "visual": "🍳"},
+        {"id": "m70", "word": "バケツ", "reading": "ばけつ", "mora": 3, "freq": "mid", "category": "日用品", "visual": "🪣"},
+        {"id": "m71", "word": "箒", "reading": "ほうき", "mora": 3, "freq": "mid", "category": "日用品", "visual": "🧹"},
+        {"id": "m72", "word": "懐中電灯", "reading": "かいちゅうでんとう", "mora": 8, "freq": "mid", "category": "道具", "visual": "🔦"},
+        {"id": "m73", "word": "電池", "reading": "でんち", "mora": 3, "freq": "mid", "category": "日用品", "visual": "🔋"},
+        {"id": "m74", "word": "電球", "reading": "でんきゅう", "mora": 4, "freq": "mid", "category": "日用品", "visual": "💡"},
+        {"id": "m75", "word": "カレンダー", "reading": "かれんだー", "mora": 5, "freq": "mid", "category": "日用品", "visual": "📅"},
+        {"id": "m76", "word": "地図", "reading": "ちず", "mora": 2, "freq": "mid", "category": "日用品", "visual": "🗺️"},
+        {"id": "m77", "word": "自転車", "reading": "じてんしゃ", "mora": 4, "freq": "mid", "category": "乗り物", "visual": "🚲"},
+        {"id": "m78", "word": "船", "reading": "ふね", "mora": 2, "freq": "mid", "category": "乗り物", "visual": "🚢"},
+        {"id": "m79", "word": "飛行機", "reading": "ひこうき", "mora": 4, "freq": "mid", "category": "乗り物", "visual": "✈️"},
+        {"id": "m80", "word": "バイク", "reading": "ばいく", "mora": 3, "freq": "mid", "category": "乗り物", "visual": "🏍️"},
+        {"id": "m81", "word": "ヘリコプター", "reading": "へりこぷたー", "mora": 6, "freq": "mid", "category": "乗り物", "visual": "🚁"},
+        {"id": "m82", "word": "ロケット", "reading": "ろけっと", "mora": 4, "freq": "mid", "category": "乗り物", "visual": "🚀"},
+        {"id": "m83", "word": "ギター", "reading": "ぎたー", "mora": 3, "freq": "mid", "category": "楽器", "visual": "🎸"},
+        {"id": "m84", "word": "ピアノ", "reading": "ぴあの", "mora": 3, "freq": "mid", "category": "楽器", "visual": "🎹"},
+        {"id": "m85", "word": "太鼓", "reading": "たいこ", "mora": 3, "freq": "mid", "category": "楽器", "visual": "🥁"},
+        {"id": "m86", "word": "トランペット", "reading": "とらんぺっと", "mora": 6, "freq": "mid", "category": "楽器", "visual": "🎺"},
+        {"id": "m87", "word": "マイク", "reading": "まいく", "mora": 3, "freq": "mid", "category": "機器", "visual": "🎤"},
+        {"id": "m88", "word": "ヘッドホン", "reading": "へっどほん", "mora": 5, "freq": "mid", "category": "機器", "visual": "🎧"},
+        {"id": "m89", "word": "ラジオ", "reading": "らじお", "mora": 3, "freq": "mid", "category": "家電", "visual": "📻"},
+        {"id": "m90", "word": "サッカーボール", "reading": "さっかーぼーる", "mora": 7, "freq": "mid", "category": "スポーツ", "visual": "⚽"},
+        {"id": "m91", "word": "野球", "reading": "やきゅう", "mora": 3, "freq": "mid", "category": "スポーツ", "visual": "⚾"},
+        {"id": "m92", "word": "バスケットボール", "reading": "ばすけっとぼーる", "mora": 8, "freq": "mid", "category": "スポーツ", "visual": "🏀"},
+        {"id": "m93", "word": "テニス", "reading": "てにす", "mora": 3, "freq": "mid", "category": "スポーツ", "visual": "🎾"},
+        {"id": "m94", "word": "スキー", "reading": "すきー", "mora": 3, "freq": "mid", "category": "スポーツ", "visual": "🎿"},
+        {"id": "m95", "word": "テント", "reading": "てんと", "mora": 3, "freq": "mid", "category": "アウトドア", "visual": "⛺"},
+        {"id": "m96", "word": "風船", "reading": "ふうせん", "mora": 4, "freq": "mid", "category": "玩具", "visual": "🎈"},
+        {"id": "m97", "word": "プレゼント", "reading": "ぷれぜんと", "mora": 5, "freq": "mid", "category": "日用品", "visual": "🎁"},
+        {"id": "m98", "word": "虹", "reading": "にじ", "mora": 2, "freq": "mid", "category": "自然", "visual": "🌈"},
+        {"id": "m99", "word": "雷", "reading": "かみなり", "mora": 4, "freq": "mid", "category": "自然", "visual": "⚡"},
+        {"id": "m100", "word": "城", "reading": "しろ", "mora": 2, "freq": "mid", "category": "建物", "visual": "🏯"},
+        {"id": "l01", "word": "顕微鏡", "reading": "けんびきょう", "mora": 5, "freq": "low", "category": "器具", "visual": "🔬"},
+        {"id": "l02", "word": "望遠鏡", "reading": "ぼうえんきょう", "mora": 6, "freq": "low", "category": "器具", "visual": "🔭"},
+        {"id": "l03", "word": "聴診器", "reading": "ちょうしんき", "mora": 5, "freq": "low", "category": "医療器具", "visual": "🩺"},
+        {"id": "l04", "word": "消火器", "reading": "しょうかき", "mora": 4, "freq": "low", "category": "器具", "visual": "🧯"},
+        {"id": "l05", "word": "羅針盤", "reading": "らしんばん", "mora": 5, "freq": "low", "category": "器具", "visual": "🧭"},
+        {"id": "l06", "word": "砂時計", "reading": "すなどけい", "mora": 5, "freq": "low", "category": "器具", "visual": "⏳"},
+        {"id": "l07", "word": "天秤", "reading": "てんびん", "mora": 4, "freq": "low", "category": "器具", "visual": "⚖️"},
+        {"id": "l08", "word": "算盤", "reading": "そろばん", "mora": 4, "freq": "low", "category": "器具", "visual": "🧮"},
+        {"id": "l09", "word": "注射器", "reading": "ちゅうしゃき", "mora": 4, "freq": "low", "category": "医療器具", "visual": "💉"},
+        {"id": "l10", "word": "松葉杖", "reading": "まつばづえ", "mora": 5, "freq": "low", "category": "医療器具", "visual": "🩼"},
+        {"id": "l11", "word": "車椅子", "reading": "くるまいす", "mora": 5, "freq": "low", "category": "医療器具", "visual": "🦽"},
+        {"id": "l12", "word": "虫眼鏡", "reading": "むしめがね", "mora": 5, "freq": "low", "category": "器具", "visual": "🔍"},
+        {"id": "l13", "word": "試験管", "reading": "しけんかん", "mora": 5, "freq": "low", "category": "科学器具", "visual": "🧪"},
+        {"id": "l14", "word": "シャーレ", "reading": "しゃーれ", "mora": 3, "freq": "low", "category": "科学器具", "visual": "🧫"},
+        {"id": "l15", "word": "磁石", "reading": "じしゃく", "mora": 3, "freq": "low", "category": "科学器具", "visual": "🧲"},
+        {"id": "l16", "word": "歯車", "reading": "はぐるま", "mora": 4, "freq": "low", "category": "機械", "visual": "⚙️"},
+        {"id": "l17", "word": "スパナ", "reading": "すぱな", "mora": 3, "freq": "low", "category": "工具", "visual": "🔧"},
+        {"id": "l18", "word": "ドライバー", "reading": "どらいばー", "mora": 5, "freq": "low", "category": "工具", "visual": "🪛"},
+        {"id": "l19", "word": "鋸", "reading": "のこぎり", "mora": 4, "freq": "low", "category": "工具", "visual": "🪚"},
+        {"id": "l20", "word": "斧", "reading": "おの", "mora": 2, "freq": "low", "category": "工具", "visual": "🪓"},
+        {"id": "l21", "word": "金槌", "reading": "かなづち", "mora": 4, "freq": "low", "category": "工具", "visual": "🔨"},
+        {"id": "l22", "word": "鶴嘴", "reading": "つるはし", "mora": 4, "freq": "low", "category": "工具", "visual": "⛏️"},
+        {"id": "l23", "word": "梯子", "reading": "はしご", "mora": 3, "freq": "low", "category": "道具", "visual": "🪜"},
+        {"id": "l24", "word": "錨", "reading": "いかり", "mora": 3, "freq": "low", "category": "器具", "visual": "⚓"},
+        {"id": "l25", "word": "浮き輪", "reading": "うきわ", "mora": 3, "freq": "low", "category": "器具", "visual": "🛟"},
+        {"id": "l26", "word": "南京錠", "reading": "なんきんじょう", "mora": 6, "freq": "low", "category": "器具", "visual": "🔒"},
+        {"id": "l27", "word": "安全ピン", "reading": "あんぜんぴん", "mora": 6, "freq": "low", "category": "道具", "visual": "🧷"},
+        {"id": "l28", "word": "糸巻き", "reading": "いとまき", "mora": 4, "freq": "low", "category": "道具", "visual": "🧵"},
+        {"id": "l29", "word": "フラミンゴ", "reading": "ふらみんご", "mora": 5, "freq": "low", "category": "動物", "visual": "🦩"},
+        {"id": "l30", "word": "針鼠", "reading": "はりねずみ", "mora": 5, "freq": "low", "category": "動物", "visual": "🦔"},
+        {"id": "l31", "word": "孔雀", "reading": "くじゃく", "mora": 3, "freq": "low", "category": "動物", "visual": "🦚"},
+        {"id": "l32", "word": "鸚鵡", "reading": "おうむ", "mora": 3, "freq": "low", "category": "動物", "visual": "🦜"},
+        {"id": "l33", "word": "白鳥", "reading": "はくちょう", "mora": 4, "freq": "low", "category": "動物", "visual": "🦢"},
+        {"id": "l34", "word": "梟", "reading": "ふくろう", "mora": 4, "freq": "low", "category": "動物", "visual": "🦉"},
+        {"id": "l35", "word": "蝙蝠", "reading": "こうもり", "mora": 4, "freq": "low", "category": "動物", "visual": "🦇"},
+        {"id": "l36", "word": "駱駝", "reading": "らくだ", "mora": 3, "freq": "low", "category": "動物", "visual": "🐪"},
+        {"id": "l37", "word": "カンガルー", "reading": "かんがるー", "mora": 5, "freq": "low", "category": "動物", "visual": "🦘"},
+        {"id": "l38", "word": "コアラ", "reading": "こあら", "mora": 3, "freq": "low", "category": "動物", "visual": "🐨"},
+        {"id": "l39", "word": "ナマケモノ", "reading": "なまけもの", "mora": 5, "freq": "low", "category": "動物", "visual": "🦥"},
+        {"id": "l40", "word": "カワウソ", "reading": "かわうそ", "mora": 4, "freq": "low", "category": "動物", "visual": "🦦"},
+        {"id": "l41", "word": "スカンク", "reading": "すかんく", "mora": 4, "freq": "low", "category": "動物", "visual": "🦨"},
+        {"id": "l42", "word": "アライグマ", "reading": "あらいぐま", "mora": 5, "freq": "low", "category": "動物", "visual": "🦝"},
+        {"id": "l43", "word": "ビーバー", "reading": "びーばー", "mora": 4, "freq": "low", "category": "動物", "visual": "🦫"},
+        {"id": "l44", "word": "犀", "reading": "さい", "mora": 2, "freq": "low", "category": "動物", "visual": "🦏"},
+        {"id": "l45", "word": "河馬", "reading": "かば", "mora": 2, "freq": "low", "category": "動物", "visual": "🦛"},
+        {"id": "l46", "word": "鰐", "reading": "わに", "mora": 2, "freq": "low", "category": "生き物", "visual": "🐊"},
+        {"id": "l47", "word": "蜥蜴", "reading": "とかげ", "mora": 3, "freq": "low", "category": "生き物", "visual": "🦎"},
+        {"id": "l48", "word": "蠍", "reading": "さそり", "mora": 3, "freq": "low", "category": "生き物", "visual": "🦂"},
+        {"id": "l49", "word": "蜘蛛", "reading": "くも", "mora": 2, "freq": "low", "category": "生き物", "visual": "🕷️"},
+        {"id": "l50", "word": "蟋蟀", "reading": "こおろぎ", "mora": 4, "freq": "low", "category": "生き物", "visual": "🦗"},
+        {"id": "l51", "word": "兜虫", "reading": "かぶとむし", "mora": 5, "freq": "low", "category": "生き物", "visual": "🪲"},
+        {"id": "l52", "word": "天道虫", "reading": "てんとうむし", "mora": 6, "freq": "low", "category": "生き物", "visual": "🐞"},
+        {"id": "l53", "word": "蝸牛", "reading": "かたつむり", "mora": 5, "freq": "low", "category": "生き物", "visual": "🐌"},
+        {"id": "l54", "word": "海月", "reading": "くらげ", "mora": 3, "freq": "low", "category": "生き物", "visual": "🪼"},
+        {"id": "l55", "word": "珊瑚", "reading": "さんご", "mora": 3, "freq": "low", "category": "生き物", "visual": "🪸"},
+        {"id": "l56", "word": "伊勢海老", "reading": "いせえび", "mora": 4, "freq": "low", "category": "生き物", "visual": "🦞"},
+        {"id": "l57", "word": "バイオリン", "reading": "ばいおりん", "mora": 5, "freq": "low", "category": "楽器", "visual": "🎻"},
+        {"id": "l58", "word": "サックス", "reading": "さっくす", "mora": 4, "freq": "low", "category": "楽器", "visual": "🎷"},
+        {"id": "l59", "word": "アコーディオン", "reading": "あこーでぃおん", "mora": 6, "freq": "low", "category": "楽器", "visual": "🪗"},
+        {"id": "l60", "word": "バンジョー", "reading": "ばんじょー", "mora": 4, "freq": "low", "category": "楽器", "visual": "🪕"},
+        {"id": "l61", "word": "マラカス", "reading": "まらかす", "mora": 4, "freq": "low", "category": "楽器", "visual": "🪇"},
+        {"id": "l62", "word": "フルート", "reading": "ふるーと", "mora": 4, "freq": "low", "category": "楽器", "visual": "🪈"},
+        {"id": "l63", "word": "サボテン", "reading": "さぼてん", "mora": 4, "freq": "low", "category": "植物", "visual": "🌵"},
+        {"id": "l64", "word": "向日葵", "reading": "ひまわり", "mora": 4, "freq": "low", "category": "植物", "visual": "🌻"},
+        {"id": "l65", "word": "チューリップ", "reading": "ちゅーりっぷ", "mora": 5, "freq": "low", "category": "植物", "visual": "🌷"},
+        {"id": "l66", "word": "ハイビスカス", "reading": "はいびすかす", "mora": 6, "freq": "low", "category": "植物", "visual": "🌺"},
+        {"id": "l67", "word": "蓮", "reading": "はす", "mora": 2, "freq": "low", "category": "植物", "visual": "🪷"},
+        {"id": "l68", "word": "四つ葉", "reading": "よつば", "mora": 3, "freq": "low", "category": "植物", "visual": "🍀"},
+        {"id": "l69", "word": "楓", "reading": "かえで", "mora": 3, "freq": "low", "category": "植物", "visual": "🍁"},
+        {"id": "l70", "word": "竹", "reading": "たけ", "mora": 2, "freq": "low", "category": "植物", "visual": "🎋"},
+        {"id": "l71", "word": "盆栽", "reading": "ぼんさい", "mora": 4, "freq": "low", "category": "植物", "visual": "🪴"},
+        {"id": "l72", "word": "パラシュート", "reading": "ぱらしゅーと", "mora": 5, "freq": "low", "category": "器具", "visual": "🪂"},
+        {"id": "l73", "word": "凧", "reading": "たこ", "mora": 2, "freq": "low", "category": "伝統品", "visual": "🪁"},
+        {"id": "l74", "word": "ヨット", "reading": "よっと", "mora": 3, "freq": "low", "category": "乗り物", "visual": "⛵"},
+        {"id": "l75", "word": "カヌー", "reading": "かぬー", "mora": 3, "freq": "low", "category": "乗り物", "visual": "🛶"},
+        {"id": "l76", "word": "トラクター", "reading": "とらくたー", "mora": 5, "freq": "low", "category": "乗り物", "visual": "🚜"},
+        {"id": "l77", "word": "ケーブルカー", "reading": "けーぶるかー", "mora": 6, "freq": "low", "category": "乗り物", "visual": "🚡"},
+        {"id": "l78", "word": "風鈴", "reading": "ふうりん", "mora": 4, "freq": "low", "category": "伝統品", "visual": "🎐"},
+        {"id": "l79", "word": "提灯", "reading": "ちょうちん", "mora": 4, "freq": "low", "category": "伝統品", "visual": "🏮"},
+        {"id": "l80", "word": "扇子", "reading": "せんす", "mora": 3, "freq": "low", "category": "伝統品", "visual": "🪭"},
+        {"id": "l81", "word": "鯉のぼり", "reading": "こいのぼり", "mora": 5, "freq": "low", "category": "伝統品", "visual": "🎏"},
+        {"id": "l82", "word": "門松", "reading": "かどまつ", "mora": 4, "freq": "low", "category": "伝統品", "visual": "🎍"},
+        {"id": "l83", "word": "雛人形", "reading": "ひなにんぎょう", "mora": 6, "freq": "low", "category": "伝統品", "visual": "🎎"},
+        {"id": "l84", "word": "チェス", "reading": "ちぇす", "mora": 3, "freq": "low", "category": "玩具", "visual": "♟️"},
+        {"id": "l85", "word": "鳥居", "reading": "とりい", "mora": 3, "freq": "low", "category": "建物", "visual": "⛩️"},
+        {"id": "l86", "word": "五重塔", "reading": "ごじゅうのとう", "mora": 6, "freq": "low", "category": "建物", "visual": "🗼"},
+        {"id": "l87", "word": "モアイ", "reading": "もあい", "mora": 3, "freq": "low", "category": "建造物", "visual": "🗿"},
+        {"id": "l88", "word": "自由の女神", "reading": "じゆうのめがみ", "mora": 7, "freq": "low", "category": "建造物", "visual": "🗽"},
+        {"id": "l89", "word": "ヨーヨー", "reading": "よーよー", "mora": 4, "freq": "low", "category": "玩具", "visual": "🪀"},
+        {"id": "l90", "word": "アボカド", "reading": "あぼかど", "mora": 4, "freq": "low", "category": "飲食物", "visual": "🥑"},
+        {"id": "l91", "word": "キウイ", "reading": "きうい", "mora": 3, "freq": "low", "category": "飲食物", "visual": "🥝"},
+        {"id": "l92", "word": "マンゴー", "reading": "まんごー", "mora": 4, "freq": "low", "category": "飲食物", "visual": "🥭"},
+        {"id": "l93", "word": "パイナップル", "reading": "ぱいなっぷる", "mora": 6, "freq": "low", "category": "飲食物", "visual": "🍍"},
+        {"id": "l94", "word": "ココナッツ", "reading": "ここなっつ", "mora": 5, "freq": "low", "category": "飲食物", "visual": "🥥"},
+        {"id": "l95", "word": "クロワッサン", "reading": "くろわっさん", "mora": 6, "freq": "low", "category": "飲食物", "visual": "🥐"},
+        {"id": "l96", "word": "プレッツェル", "reading": "ぷれっつぇる", "mora": 5, "freq": "low", "category": "飲食物", "visual": "🥨"},
+        {"id": "l97", "word": "タコス", "reading": "たこす", "mora": 3, "freq": "low", "category": "飲食物", "visual": "🌮"},
+        {"id": "l98", "word": "ワッフル", "reading": "わっふる", "mora": 4, "freq": "low", "category": "飲食物", "visual": "🧇"},
+        {"id": "l99", "word": "マトリョーシカ", "reading": "まとりょーしか", "mora": 6, "freq": "low", "category": "玩具", "visual": "🪆"},
+        {"id": "l100", "word": "ブーメラン", "reading": "ぶーめらん", "mora": 5, "freq": "low", "category": "玩具", "visual": "🪃"}
+      ];
+
+      const ACTCARD_ILLUSTRATIONS = {
+  "犬": "images/h01.jpg",
+  "猫": "images/h02.jpg",
+  "車": "images/h56.jpg",
+  "家": "images/h65.jpg",
+  "時計": "images/h76.jpg",
+  "電話": "images/h77.jpg",
+  "靴": "images/h78.jpg",
+  "本": "images/h75.jpg",
+  "水": "images/h38.jpg",
+  "ご飯": "images/h39.jpg",
+  "電車": "images/h57.jpg",
+  "傘": "images/m47.jpg",
+  "眼鏡": "images/m49.jpg",
+  "鋏": "images/m50.jpg",
+  "林檎": "images/m01.jpg",
+  "鍵": "images/m48.jpg",
+  "自転車": "images/m77.jpg",
+  "ギター": "images/m83.jpg",
+  "カメラ": "images/m51.jpg",
+  "帽子": "images/m52.jpg",
+  "船": "images/m78.jpg",
+  "顕微鏡": "images/l01.jpg",
+  "望遠鏡": "images/l02.jpg",
+  "聴診器": "images/l03.jpg",
+  "消火器": "images/l04.jpg",
+  "羅針盤": "images/l05.jpg",
+  "砂時計": "images/l06.jpg",
+  "バイオリン": "images/l57.jpg",
+  "サボテン": "images/l63.jpg",
+  "天秤": "images/l07.jpg",
+  "算盤": "images/l08.jpg",
+  "花": "images/h23.jpg",
+  "手": "images/h11.jpg",
+  "目": "images/h12.jpg",
+  "耳": "images/h13.jpg",
+  "口": "images/h14.jpg",
+  "鼻": "images/h15.jpg",
+  "足": "images/h16.jpg",
+  "歯": "images/h17.jpg",
+  "鳥": "images/h03.jpg",
+  "魚": "images/h04.jpg",
+  "馬": "images/h05.jpg",
+  "牛": "images/h06.jpg",
+  "豚": "images/h07.jpg",
+  "猿": "images/h09.jpg",
+  "熊": "images/h10.jpg",
+  "太陽": "images/h24.jpg",
+  "パン": "images/h40.jpg",
+  "お茶": "images/h41.jpg",
+  "肉": "images/h42.jpg",
+  "卵": "images/h43.jpg",
+  "牛乳": "images/h44.jpg",
+  "コーヒー": "images/h47.jpg",
+  "寿司": "images/h51.jpg",
+  "ラーメン": "images/h52.jpg",
+  "弁当": "images/h55.jpg",
+  "ケーキ": "images/h50.jpg",
+  "ビール": "images/h53.jpg",
+  "月": "images/h25.jpg",
+  "星": "images/h26.jpg",
+  "山": "images/h27.jpg",
+  "川": "images/h28.jpg",
+  "木": "images/h30.jpg",
+  "バス": "images/h58.jpg",
+  "タクシー": "images/h59.jpg",
+  "トラック": "images/h60.jpg",
+  "新幹線": "images/h61.jpg",
+  "パトカー": "images/h62.jpg",
+  "救急車": "images/h63.jpg",
+  "消防車": "images/h64.jpg",
+  "学校": "images/h66.jpg",
+  "病院": "images/h67.jpg",
+  "テレビ": "images/h82.jpg",
+  "パソコン": "images/h83.jpg",
+  "スマホ": "images/h84.jpg",
+  "ベッド": "images/h87.jpg",
+  "ドア": "images/h88.jpg",
+  "窓": "images/h89.jpg",
+  "鞄": "images/h93.jpg",
+  "虫": "images/h08.jpg",
+  "指": "images/h18.jpg",
+  "顔": "images/h19.jpg",
+  "心臓": "images/h20.jpg",
+  "骨": "images/h21.jpg",
+  "脳": "images/h22.jpg",
+  "海": "images/h29.jpg",
+  "雨": "images/h31.jpg",
+  "雪": "images/h32.jpg",
+  "雲": "images/h33.jpg",
+  "火": "images/h34.jpg",
+  "石": "images/h35.jpg",
+  "葉": "images/h36.jpg",
+  "森": "images/h37.jpg",
+  "酒": "images/h45.jpg",
+  "塩": "images/h46.jpg",
+  "米": "images/h48.jpg",
+  "豆": "images/h49.jpg",
+  "氷": "images/h54.jpg",
+  "駅": "images/h68.jpg",
+  "店": "images/h69.jpg",
+  "工場": "images/h70.jpg",
+  "ホテル": "images/h71.jpg",
+  "銀行": "images/h72.jpg",
+  "橋": "images/h73.jpg",
+  "ビル": "images/h74.jpg",
+  "お金": "images/h79.jpg",
+  "新聞": "images/h80.jpg",
+  "手紙": "images/h81.jpg",
+  "信号": "images/h85.jpg",
+  "椅子": "images/h86.jpg",
+  "服": "images/h90.jpg",
+  "シャツ": "images/h91.jpg",
+  "ズボン": "images/h92.jpg",
+  "紙": "images/h94.jpg",
+  "鉛筆": "images/h95.jpg",
+  "ペン": "images/h96.jpg",
+  "薬": "images/h97.jpg",
+  "皿": "images/h98.jpg",
+  "箸": "images/h99.jpg",
+  "写真": "images/h100.jpg",
+  "バナナ": "images/m02.jpg",
+  "人参": "images/m03.jpg",
+  "みかん": "images/m04.jpg",
+  "苺": "images/m05.jpg",
+  "葡萄": "images/m06.jpg",
+  "西瓜": "images/m07.jpg",
+  "桃": "images/m08.jpg",
+  "メロン": "images/m09.jpg",
+  "レモン": "images/m10.jpg",
+  "トマト": "images/m11.jpg",
+  "茄子": "images/m12.jpg",
+  "じゃがいも": "images/m13.jpg",
+  "玉ねぎ": "images/m14.jpg",
+  "とうもろこし": "images/m15.jpg",
+  "きゅうり": "images/m16.jpg",
+  "きのこ": "images/m17.jpg",
+  "チーズ": "images/m18.jpg",
+  "バター": "images/m19.jpg",
+  "カレー": "images/m20.jpg",
+  "スパゲッティ": "images/m21.jpg",
+  "おにぎり": "images/m22.jpg",
+  "餃子": "images/m23.jpg",
+  "ピザ": "images/m24.jpg",
+  "ハンバーガー": "images/m25.jpg",
+  "アイスクリーム": "images/m26.jpg",
+  "ペンギン": "images/m27.jpg",
+  "兎": "images/m28.jpg",
+  "象": "images/m29.jpg",
+  "ライオン": "images/m30.jpg",
+  "虎": "images/m31.jpg",
+  "パンダ": "images/m32.jpg",
+  "麒麟": "images/m33.jpg",
+  "羊": "images/m34.jpg",
+  "鶏": "images/m35.jpg",
+  "蛙": "images/m36.jpg",
+  "亀": "images/m37.jpg",
+  "蛇": "images/m38.jpg",
+  "鯨": "images/m39.jpg",
+  "イルカ": "images/m40.jpg",
+  "蝶": "images/m41.jpg",
+  "蜂": "images/m42.jpg",
+  "蟻": "images/m43.jpg",
+  "蟹": "images/m44.jpg",
+  "蛸": "images/m45.jpg",
+  "烏賊": "images/m46.jpg",
+  "蝋燭": "images/m53.jpg",
+  "財布": "images/m54.jpg",
+  "歯ブラシ": "images/m55.jpg",
+  "石鹸": "images/m56.jpg",
+  "鏡": "images/m57.jpg",
+  "手袋": "images/m58.jpg",
+  "靴下": "images/m59.jpg",
+  "コート": "images/m60.jpg",
+  "ドレス": "images/m61.jpg",
+  "ネクタイ": "images/m62.jpg",
+  "指輪": "images/m63.jpg",
+  "王冠": "images/m64.jpg",
+  "スプーン": "images/m65.jpg",
+  "フォーク": "images/m66.jpg",
+  "包丁": "images/m67.jpg",
+  "鍋": "images/m68.jpg",
+  "フライパン": "images/m69.jpg",
+  "バケツ": "images/m70.jpg",
+  "箒": "images/m71.jpg",
+  "懐中電灯": "images/m72.jpg",
+  "電池": "images/m73.jpg",
+  "電球": "images/m74.jpg",
+  "カレンダー": "images/m75.jpg",
+  "地図": "images/m76.jpg",
+  "飛行機": "images/m79.jpg",
+  "バイク": "images/m80.jpg",
+  "ヘリコプター": "images/m81.jpg",
+  "ロケット": "images/m82.jpg",
+  "ピアノ": "images/m84.jpg",
+  "太鼓": "images/m85.jpg",
+  "トランペット": "images/m86.jpg",
+  "マイク": "images/m87.jpg",
+  "ヘッドホン": "images/m88.jpg",
+  "ラジオ": "images/m89.jpg",
+  "サッカーボール": "images/m90.jpg",
+  "野球": "images/m91.jpg",
+  "バスケットボール": "images/m92.jpg",
+  "テニス": "images/m93.jpg",
+  "スキー": "images/m94.jpg",
+  "テント": "images/m95.jpg",
+  "風船": "images/m96.jpg",
+  "プレゼント": "images/m97.jpg",
+  "虹": "images/m98.jpg",
+  "雷": "images/m99.jpg",
+  "城": "images/m100.jpg",
+  "注射器": "images/l09.jpg",
+  "松葉杖": "images/l10.jpg",
+  "車椅子": "images/l11.jpg",
+  "虫眼鏡": "images/l12.jpg",
+  "試験管": "images/l13.jpg",
+  "シャーレ": "images/l14.jpg",
+  "磁石": "images/l15.jpg",
+  "歯車": "images/l16.jpg",
+  "スパナ": "images/l17.jpg",
+  "ドライバー": "images/l18.jpg",
+  "鋸": "images/l19.jpg",
+  "斧": "images/l20.jpg",
+  "金槌": "images/l21.jpg",
+  "鶴嘴": "images/l22.jpg",
+  "梯子": "images/l23.jpg",
+  "錨": "images/l24.jpg",
+  "浮き輪": "images/l25.jpg",
+  "南京錠": "images/l26.jpg",
+  "安全ピン": "images/l27.jpg",
+  "糸巻き": "images/l28.jpg",
+  "フラミンゴ": "images/l29.jpg",
+  "針鼠": "images/l30.jpg",
+  "孔雀": "images/l31.jpg",
+  "鸚鵡": "images/l32.jpg",
+  "白鳥": "images/l33.jpg",
+  "梟": "images/l34.jpg",
+  "蝙蝠": "images/l35.jpg",
+  "駱駝": "images/l36.jpg",
+  "カンガルー": "images/l37.jpg",
+  "コアラ": "images/l38.jpg",
+  "ナマケモノ": "images/l39.jpg",
+  "カワウソ": "images/l40.jpg",
+  "スカンク": "images/l41.jpg",
+  "アライグマ": "images/l42.jpg",
+  "ビーバー": "images/l43.jpg",
+  "犀": "images/l44.jpg",
+  "河馬": "images/l45.jpg",
+  "鰐": "images/l46.jpg",
+  "蜥蜴": "images/l47.jpg",
+  "蠍": "images/l48.jpg",
+  "蜘蛛": "images/l49.jpg",
+  "蟋蟀": "images/l50.jpg",
+  "兜虫": "images/l51.jpg",
+  "天道虫": "images/l52.jpg",
+  "蝸牛": "images/l53.jpg",
+  "海月": "images/l54.jpg",
+  "珊瑚": "images/l55.jpg",
+  "伊勢海老": "images/l56.jpg",
+  "サックス": "images/l58.jpg",
+  "アコーディオン": "images/l59.jpg",
+  "バンジョー": "images/l60.jpg",
+  "マラカス": "images/l61.jpg",
+  "フルート": "images/l62.jpg",
+  "向日葵": "images/l64.jpg",
+  "チューリップ": "images/l65.jpg",
+  "ハイビスカス": "images/l66.jpg",
+  "蓮": "images/l67.jpg",
+  "四つ葉": "images/l68.jpg",
+  "楓": "images/l69.jpg",
+  "竹": "images/l70.jpg",
+  "盆栽": "images/l71.jpg",
+  "パラシュート": "images/l72.jpg",
+  "凧": "images/l73.jpg",
+  "ヨット": "images/l74.jpg",
+  "カヌー": "images/l75.jpg",
+  "トラクター": "images/l76.jpg",
+  "ケーブルカー": "images/l77.jpg",
+  "風鈴": "images/l78.jpg",
+  "提灯": "images/l79.jpg",
+  "扇子": "images/l80.jpg",
+  "鯉のぼり": "images/l81.jpg",
+  "門松": "images/l82.jpg",
+  "雛人形": "images/l83.jpg",
+  "チェス": "images/l84.jpg",
+  "鳥居": "images/l85.jpg",
+  "五重塔": "images/l86.jpg",
+  "モアイ": "images/l87.jpg",
+  "自由の女神": "images/l88.jpg",
+  "ヨーヨー": "images/l89.jpg",
+  "アボカド": "images/l90.jpg",
+  "キウイ": "images/l91.jpg",
+  "マンゴー": "images/l92.jpg",
+  "パイナップル": "images/l93.jpg",
+  "ココナッツ": "images/l94.jpg",
+  "クロワッサン": "images/l95.jpg",
+  "プレッツェル": "images/l96.jpg",
+  "タコス": "images/l97.jpg",
+  "ワッフル": "images/l98.jpg",
+  "マトリョーシカ": "images/l99.jpg",
+  "ブーメラン": "images/l100.jpg"
+};
+
+      const FREQ_META = {
+        high: { label: '高頻度', badgeClass: 'bg-emerald-100 text-emerald-800' },
+        mid:  { label: '中頻度', badgeClass: 'bg-amber-100 text-amber-800' },
+        low:  { label: '低頻度', badgeClass: 'bg-rose-100 text-rose-800' },
+        all:  { label: '全頻度ミックス', badgeClass: 'bg-indigo-100 text-indigo-800' }
+      };
+
+      const STORAGE_KEY_CUSTOM = 'risp_custom_cards_v1';
+      const STORAGE_KEY_OVERRIDES = 'risp_card_image_overrides_v1';
+
+      // ==================== APPLICATION STATE ====================
+      const state = {
+        view: 'setup',
+        cards: [...DEFAULT_CARDS],
+        settings: {
+          freq: 'high',
+          category: 'all',
+          illustOnly: true,
+          timeLimit: 3,
+          count: '10',
+          order: 'random',
+          timerDisplay: 'bar',
+          sound: 'chime',
+          autoTts: true,
+          advanceMode: 'manual-3x',
+          voiceJudge: true,
+          voiceMatchMode: 'flexible'
+        },
+        session: {
+          active: false,
+          paused: false,
+          phase: 'idle', // 'answering' | 'feedback' | 'idle'
+          deck: [],
+          index: 0,
+          results: [],
+          cardStartTime: 0,
+          elapsedBeforePause: 0,
+          repCount: 0,
+          isReviewSet: false
+        },
+        libFilter: 'all',
+        libCategory: 'all',
+        libSort: 'default',
+        libQuery: '',
+        replacingCardId: null,
+        imageOverrides: {},
+        rtChart: null
+      };
+
+      let timerInterval = null;
+      let autoNextInterval = null;
+      let audioCtx = null;
+      let toastTimeout = null;
+      let speechRec = null;
+      let isMicTesting = false;
+      let lastTranscript = '';
+      const SpeechRecAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+      // ==================== STORAGE HELPERS ====================
+      function getGojuonRow(reading) {
+        if (!reading) return '—';
+        const ch = reading.trim().charAt(0);
+        if ('あいうえおぁぃぅぇぉ'.includes(ch)) return 'あ行';
+        if ('かきくけこがぎぐげご'.includes(ch)) return 'か行';
+        if ('さしすせそざじずぜぞ'.includes(ch)) return 'さ行';
+        if ('たちつてとだぢづでど'.includes(ch)) return 'た行';
+        if ('なにぬねの'.includes(ch)) return 'な行';
+        if ('はひふへほばびぶべぼぱぴぷぺぽ'.includes(ch)) return 'は行';
+        if ('まみむめも'.includes(ch)) return 'ま行';
+        if ('やゆよゃゅょ'.includes(ch)) return 'や行';
+        if ('らりるれろ'.includes(ch)) return 'ら行';
+        if ('わをん'.includes(ch)) return 'わ行';
+        return '他';
+      }
+
+      function getCardIndexCode(card) {
+        return (card.id || '').toUpperCase().replace(/^([HMLC])(\d+)$/, '$1-$2');
+      }
+
+      function loadCustomCards() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_CUSTOM);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.cards = [...DEFAULT_CARDS, ...parsed];
+            }
+          }
+        } catch (e) {}
+        // Attach bundled ActCard-style realistic illustrations
+        state.cards.forEach(c => {
+          if (ACTCARD_ILLUSTRATIONS[c.word] && !c.imageData) {
+            c.imageData = ACTCARD_ILLUSTRATIONS[c.word];
+            c.hasActCardIllust = true;
+          }
+        });
+        try {
+          const ov = localStorage.getItem(STORAGE_KEY_OVERRIDES);
+          if (ov) {
+            const parsedOv = JSON.parse(ov);
+            if (parsedOv && typeof parsedOv === 'object') {
+              state.imageOverrides = parsedOv;
+              state.cards.forEach(c => {
+                if (parsedOv[c.id]) c.imageData = parsedOv[c.id];
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveImageOverrides() {
+        try {
+          localStorage.setItem(STORAGE_KEY_OVERRIDES, JSON.stringify(state.imageOverrides));
+        } catch (e) {
+          showToast('画像サイズが大きいため、この画面でのみ適用されました');
+        }
+      }
+
+      function saveCustomCards() {
+        try {
+          const custom = state.cards.filter(c => c.isCustom);
+          localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(custom));
+        } catch (e) {
+          // Ignore storage quota / sandbox errors
+        }
+      }
+
+      // ==================== AUDIO & SPEECH ====================
+      function ensureAudioCtx() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (e) {
+          // Audio unavailable
+        }
+      }
+
+      function playSound(type) {
+        if (state.settings.sound === 'mute' && type === 'timeout') return;
+        ensureAudioCtx();
+        if (!audioCtx) return;
+
+        try {
+          const now = audioCtx.currentTime;
+          if (type === 'timeout') {
+            if (state.settings.sound === 'chime') {
+              // Gentle two-tone downward chime
+              const freqs = [587.33, 440];
+              freqs.forEach((f, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f, now + idx * 0.14);
+                gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+                gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + idx * 0.14);
+                osc.stop(now + idx * 0.14 + 0.36);
+              });
+            } else if (state.settings.sound === 'beep') {
+              // Crisp RISP beep
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(780, now);
+              gain.gain.setValueAtTime(0.22, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now);
+              osc.stop(now + 0.26);
+            }
+          } else if (type === 'correct') {
+            // Subtle positive ping
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.setValueAtTime(1174.66, now + 0.07);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.24);
+          }
+        } catch (e) {
+          // Ignore audio errors
+        }
+      }
+
+      function speakWord(text) {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          const utt = new SpeechSynthesisUtterance(text);
+          utt.lang = 'ja-JP';
+          utt.rate = 0.92;
+          window.speechSynthesis.speak(utt);
+        } catch (e) {
+          // Ignore TTS errors
+        }
+      }
+
+      // ==================== SPEECH RECOGNITION (AUTO-SCORING) ====================
+      function normalizeJa(str) {
+        if (!str) return '';
+        // Katakana -> Hiragana, remove whitespace/punctuation
+        return str
+          .trim()
+          .toLowerCase()
+          .replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+          .replace(/[\s、。,.!！?？・「」『』（）()〜~ー―\-]+/g, '');
+      }
+
+      function isMatchTarget(transcript, card, mode) {
+        const normT = normalizeJa(transcript);
+        if (!normT) return false;
+        const normWord = normalizeJa(card.word);
+        const normRead = normalizeJa(card.reading);
+
+        // Also handle common homophone/long-vowel variations gently
+        const rawT = transcript.replace(/[\s、。,.!！?？・]+/g, '').toLowerCase();
+        const rawWord = (card.word || '').toLowerCase();
+        const rawRead = (card.reading || '').toLowerCase();
+
+        if (mode === 'strict') {
+          return normT === normWord || normT === normRead || rawT === rawWord || rawT === rawRead;
+        }
+        // Flexible: check inclusion so filler words like "あ、いぬ" or "いぬです" match
+        if (normWord && normT.includes(normWord)) return true;
+        if (normRead && normT.includes(normRead)) return true;
+        if (rawWord && rawT.includes(rawWord)) return true;
+        if (rawRead && rawT.includes(rawRead)) return true;
+        return false;
+      }
+
+      function stopSpeechRecognition() {
+        if (speechRec) {
+          try {
+            speechRec.onresult = null;
+            speechRec.onerror = null;
+            speechRec.onend = null;
+            speechRec.abort();
+          } catch (e) {}
+          speechRec = null;
+        }
+      }
+
+      function startSpeechRecognitionForCard(card) {
+        stopSpeechRecognition();
+        const liveBox = document.getElementById('sr-live-box');
+        const statusLbl = document.getElementById('sr-status-label');
+        const transEl = document.getElementById('sr-transcript-text');
+        const dotEl = document.getElementById('sr-dot');
+        lastTranscript = '';
+
+        if (!state.settings.voiceJudge || !SpeechRecAPI) {
+          if (liveBox) liveBox.classList.add('hidden');
+          return;
+        }
+
+        if (liveBox) liveBox.classList.remove('hidden');
+        if (statusLbl) statusLbl.textContent = '音声認識中…';
+        if (transEl) transEl.textContent = '（お話しください）';
+        if (dotEl) {
+          dotEl.className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
+        }
+
+        try {
+          const rec = new SpeechRecAPI();
+          rec.lang = 'ja-JP';
+          rec.interimResults = true;
+          rec.continuous = true;
+          rec.maxAlternatives = 3;
+
+          rec.onresult = (event) => {
+            if (!state.session.active || state.session.paused || state.session.phase !== 'answering') return;
+
+            let combinedText = '';
+            const alternatives = [];
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              if (res[0] && res[0].transcript) {
+                combinedText += res[0].transcript;
+              }
+              for (let j = 0; j < res.length; j++) {
+                if (res[j] && res[j].transcript) {
+                  alternatives.push(res[j].transcript);
+                }
+              }
+            }
+
+            if (combinedText) {
+              lastTranscript = combinedText.trim();
+              if (transEl) transEl.textContent = '「' + lastTranscript + '」';
+            }
+
+            // Check match against all alternatives
+            const matched = alternatives.some(alt =>
+              isMatchTarget(alt, card, state.settings.voiceMatchMode)
+            ) || isMatchTarget(combinedText, card, state.settings.voiceMatchMode);
+
+            if (matched) {
+              if (statusLbl) statusLbl.textContent = '正解を認識！';
+              if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500';
+              stopSpeechRecognition();
+              markCorrect('voice', lastTranscript);
+            }
+          };
+
+          rec.onerror = (ev) => {
+            if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+              if (statusLbl) statusLbl.textContent = 'マイク未許可（手動判定を使用）';
+              if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-slate-400';
+              showToast('マイクの使用が許可されていません。手動ボタンで判定してください');
+            } else if (ev.error !== 'no-speech' && ev.error !== 'aborted') {
+              if (statusLbl) statusLbl.textContent = '認識待機エラー（手動併用可）';
+              if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-500';
+            }
+          };
+
+          rec.onend = () => {
+            // Restart if still waiting for answer on the same card
+            if (
+              state.session.active &&
+              !state.session.paused &&
+              state.session.phase === 'answering' &&
+              state.settings.voiceJudge &&
+              speechRec === rec
+            ) {
+              try {
+                rec.start();
+              } catch (e) {}
+            }
+          };
+
+          speechRec = rec;
+          rec.start();
+        } catch (e) {
+          if (statusLbl) statusLbl.textContent = '音声認識を開始できませんでした';
+        }
+      }
+
+      function updateSpeechSupportBadge() {
+        const badge = document.getElementById('sr-support-badge');
+        const toggle = document.getElementById('toggle-voice-judge');
+        const opts = document.getElementById('voice-judge-options');
+        if (!badge) return;
+
+        if (SpeechRecAPI) {
+          badge.textContent = '対応ブラウザ';
+          badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          badge.textContent = '非対応（手動判定）';
+          badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200';
+          state.settings.voiceJudge = false;
+          if (toggle) {
+            toggle.checked = false;
+            toggle.disabled = true;
+          }
+          if (opts) opts.classList.add('opacity-50', 'pointer-events-none');
+        }
+      }
+
+      function testMicrophone() {
+        const statusEl = document.getElementById('mic-test-status');
+        const btn = document.getElementById('btn-test-mic');
+        if (!SpeechRecAPI) {
+          showToast('このブラウザは音声認識に対応していません（Chrome / Edge / Safari推奨）');
+          return;
+        }
+        if (isMicTesting) {
+          stopSpeechRecognition();
+          isMicTesting = false;
+          btn.textContent = '🎙️ マイク試聴';
+          return;
+        }
+        stopSpeechRecognition();
+        isMicTesting = true;
+        btn.textContent = '⏹ 停止';
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = 'マイクで聞き取り中… 何か単語を話してみてください。';
+
+        try {
+          const rec = new SpeechRecAPI();
+          rec.lang = 'ja-JP';
+          rec.interimResults = true;
+          rec.onresult = (event) => {
+            let txt = '';
+            for (let i = 0; i < event.results.length; i++) {
+              txt += event.results[i][0].transcript;
+            }
+            statusEl.textContent = '認識結果：「' + txt + '」';
+          };
+          rec.onerror = (ev) => {
+            statusEl.textContent = ev.error === 'not-allowed'
+              ? 'マイクが許可されていません。ブラウザ設定でマイクを許可してください。'
+              : '音声認識エラー: ' + ev.error;
+            isMicTesting = false;
+            btn.textContent = '🎙️ マイク試聴';
+          };
+          rec.onend = () => {
+            isMicTesting = false;
+            btn.textContent = '🎙️ マイク試聴';
+          };
+          speechRec = rec;
+          rec.start();
+        } catch (e) {
+          isMicTesting = false;
+          btn.textContent = '🎙️ マイク試聴';
+          statusEl.textContent = 'マイクを開始できませんでした。';
+        }
+      }
+
+      // ==================== UI HELPERS ====================
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2600);
+      }
+
+      function clearTimers() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        if (autoNextInterval) {
+          clearInterval(autoNextInterval);
+          autoNextInterval = null;
+        }
+      }
+
+      function switchView(viewName) {
+        // Pause active training if user navigates away
+        if (isMicTesting && viewName !== 'setup') {
+          stopSpeechRecognition();
+          isMicTesting = false;
+          const testBtn = document.getElementById('btn-test-mic');
+          if (testBtn) testBtn.textContent = '🎙️ マイク試聴';
+        }
+        if (state.view === 'training' && viewName !== 'training' && state.session.active && !state.session.paused) {
+          pauseSession();
+        }
+        state.view = viewName;
+
+        ['setup', 'training', 'results', 'library'].forEach(v => {
+          const sec = document.getElementById('view-' + v);
+          const btn = document.getElementById('nav-' + v);
+          if (v === viewName) {
+            sec.classList.remove('hidden');
+            btn.classList.add('bg-white', 'text-teal-700', 'shadow-sm');
+            btn.classList.remove('text-slate-600');
+          } else {
+            sec.classList.add('hidden');
+            btn.classList.remove('bg-white', 'text-teal-700', 'shadow-sm');
+            btn.classList.add('text-slate-600');
+          }
+        });
+
+        if (viewName === 'training') renderTrainingState();
+        if (viewName === 'results') renderResults();
+        if (viewName === 'library') renderLibrary();
+        if (viewName === 'setup') updateSetupCounts();
+      }
+
+      // ==================== SETUP VIEW LOGIC ====================
+      function populateCategoryDropdowns() {
+        const counts = {};
+        state.cards.forEach(c => {
+          const cat = c.category || 'その他';
+          counts[cat] = (counts[cat] || 0) + 1;
+        });
+        const sortedCats = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'ja'));
+
+        const setupSel = document.getElementById('select-category');
+        const libSel = document.getElementById('lib-category-select');
+        const prevSetup = state.settings.category;
+        const prevLib = state.libCategory;
+
+        if (setupSel) {
+          setupSel.innerHTML = '<option value="all">全カテゴリー</option>' +
+            sortedCats.map(cat => `<option value="${cat}">${cat} (${counts[cat]})</option>`).join('');
+          setupSel.value = sortedCats.includes(prevSetup) ? prevSetup : 'all';
+        }
+        if (libSel) {
+          libSel.innerHTML = '<option value="all">全カテゴリー</option>' +
+            sortedCats.map(cat => `<option value="${cat}">${cat} (${counts[cat]})</option>`).join('');
+          libSel.value = sortedCats.includes(prevLib) ? prevLib : 'all';
+        }
+      }
+
+      function getFilteredPool(freq, category = state.settings.category) {
+        return state.cards.filter(c => {
+          const matchFreq = freq === 'all' || c.freq === freq;
+          const matchCat = !category || category === 'all' || c.category === category;
+          const matchIllust = !state.settings.illustOnly || Boolean(c.imageData);
+          return matchFreq && matchCat && matchIllust;
+        });
+      }
+
+      function updateSetupCounts() {
+        const scope = state.settings.illustOnly ? state.cards.filter(c => Boolean(c.imageData)) : state.cards;
+        const highN = scope.filter(c => c.freq === 'high').length;
+        const midN = scope.filter(c => c.freq === 'mid').length;
+        const lowN = scope.filter(c => c.freq === 'low').length;
+        document.querySelector('.freq-count-high').textContent = highN;
+        document.querySelector('.freq-count-mid').textContent = midN;
+        document.querySelector('.freq-count-low').textContent = lowN;
+        document.querySelector('.freq-count-all').textContent = scope.length;
+
+        const illustCount = state.cards.filter(c => Boolean(c.imageData)).length;
+        const illustBadge = document.getElementById('illust-only-count');
+        if (illustBadge) illustBadge.textContent = illustCount + '語';
+        const poolCount = getFilteredPool(state.settings.freq).length;
+        document.getElementById('setup-card-count-badge').textContent = '対象 ' + poolCount + '語';
+        document.getElementById('setup-time-badge').textContent = Number(state.settings.timeLimit).toFixed(1) + '秒';
+      }
+
+      function selectFreq(freq) {
+        state.settings.freq = freq;
+        document.querySelectorAll('.freq-btn').forEach(btn => {
+          const active = btn.dataset.freq === freq;
+          btn.classList.toggle('border-teal-600', active);
+          btn.classList.toggle('bg-teal-50/70', active);
+          btn.classList.toggle('border-slate-200', !active);
+          btn.classList.toggle('bg-white', !active);
+        });
+        updateSetupCounts();
+      }
+
+      function selectTime(sec) {
+        state.settings.timeLimit = parseFloat(sec);
+        document.querySelectorAll('.time-btn').forEach(btn => {
+          const active = parseFloat(btn.dataset.time) === state.settings.timeLimit;
+          btn.classList.toggle('border-teal-600', active);
+          btn.classList.toggle('bg-teal-50', active);
+          btn.classList.toggle('text-teal-900', active);
+          btn.classList.toggle('border-slate-200', !active);
+          btn.classList.toggle('bg-white', !active);
+        });
+        updateSetupCounts();
+      }
+
+      // ==================== SESSION ENGINE ====================
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function startSession(customDeck = null, isReview = false) {
+        ensureAudioCtx();
+        clearTimers();
+
+        let pool = customDeck ? [...customDeck] : getFilteredPool(state.settings.freq);
+        if (pool.length === 0) {
+          showToast('選択された頻度帯にカードがありません');
+          return;
+        }
+
+        if (!customDeck) {
+          if (state.settings.order === 'random') {
+            pool = shuffleArray(pool);
+          } else if (state.settings.order === 'kana') {
+            pool.sort((a, b) => a.reading.localeCompare(b.reading, 'ja'));
+          } else if (state.settings.order === 'mora-asc') {
+            pool.sort((a, b) => a.mora - b.mora || a.reading.localeCompare(b.reading, 'ja'));
+          } else if (state.settings.order === 'category') {
+            pool.sort((a, b) => a.category.localeCompare(b.category, 'ja') || a.reading.localeCompare(b.reading, 'ja'));
+          }
+          if (state.settings.count !== 'all') {
+            const limit = parseInt(state.settings.count, 10);
+            pool = pool.slice(0, Math.min(limit, pool.length));
+          }
+        } else {
+          pool = shuffleArray(pool);
+        }
+
+        state.session = {
+          active: true,
+          paused: false,
+          phase: 'answering',
+          deck: pool,
+          index: 0,
+          results: [],
+          cardStartTime: performance.now(),
+          elapsedBeforePause: 0,
+          repCount: 0,
+          isReviewSet: isReview
+        };
+
+        switchView('training');
+        loadCurrentCard();
+      }
+
+      function renderTrainingState() {
+        const emptyEl = document.getElementById('training-empty-state');
+        const activeEl = document.getElementById('training-active-content');
+        const controlsEl = document.getElementById('therapist-controls');
+
+        if (!state.session.active) {
+          emptyEl.classList.remove('hidden');
+          activeEl.classList.add('hidden');
+          controlsEl.classList.add('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        activeEl.classList.remove('hidden');
+        controlsEl.classList.remove('hidden');
+      }
+
+      function loadCurrentCard() {
+        clearTimers();
+        const card = state.session.deck[state.session.index];
+        if (!card) {
+          finishSession();
+          return;
+        }
+
+        state.session.phase = 'answering';
+        state.session.paused = false;
+        state.session.repCount = 0;
+        state.session.elapsedBeforePause = 0;
+        state.session.cardStartTime = performance.now();
+
+        // Update header badges
+        document.getElementById('train-progress-text').textContent =
+          (state.session.index + 1) + ' / ' + state.session.deck.length;
+
+        const fMeta = FREQ_META[card.freq] || FREQ_META.mid;
+        const fBadge = document.getElementById('train-freq-badge');
+        fBadge.textContent = fMeta.label;
+        fBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full ' + fMeta.badgeClass;
+
+        document.getElementById('train-limit-badge').textContent =
+          '制限 ' + Number(state.settings.timeLimit).toFixed(1) + '秒';
+
+        // Visual
+        const emojiEl = document.getElementById('card-visual-emoji');
+        const imgEl = document.getElementById('card-visual-img');
+        if (card.imageData) {
+          emojiEl.classList.add('hidden');
+          imgEl.src = card.imageData;
+          imgEl.alt = card.word;
+          imgEl.classList.remove('hidden');
+        } else {
+          imgEl.classList.add('hidden');
+          emojiEl.textContent = card.visual || '🗂️';
+          emojiEl.classList.remove('hidden');
+        }
+        const idxCorner = document.getElementById('card-index-corner');
+        if (idxCorner) idxCorner.textContent = getCardIndexCode(card);
+
+        // Reset card border & overlays
+        const container = document.getElementById('training-card-container');
+        container.classList.remove('border-rose-400', 'pulse-ring', 'border-emerald-400');
+        container.classList.add('border-slate-200');
+        document.getElementById('pause-overlay').classList.add('hidden');
+
+        // Toggle phases
+        document.getElementById('phase-prompt').classList.remove('hidden');
+        document.getElementById('phase-feedback').classList.add('hidden');
+        document.getElementById('controls-answering').classList.remove('hidden');
+        document.getElementById('controls-feedback').classList.add('hidden');
+
+        // Timer visibility
+        const barWrap = document.getElementById('timer-bar-wrapper');
+        const numDisp = document.getElementById('timer-numeric-display');
+        if (state.settings.timerDisplay === 'hidden') {
+          barWrap.classList.add('invisible');
+          numDisp.classList.add('hidden');
+        } else if (state.settings.timerDisplay === 'bar') {
+          barWrap.classList.remove('invisible');
+          numDisp.classList.add('hidden');
+        } else {
+          barWrap.classList.remove('invisible');
+          numDisp.classList.remove('hidden');
+        }
+
+        const subHint = document.getElementById('phase-prompt-sub');
+        if (state.settings.voiceJudge && SpeechRecAPI) {
+          subHint.textContent = '声に出して答えてください（手動の「⭕ 正解 / ❌ 誤答」もいつでも押せます）';
+        } else {
+          subHint.textContent = '時間内に呼称できたらスタッフが「⭕ 正解」を押してください';
+        }
+
+        updateTimerVisual(state.settings.timeLimit, state.settings.timeLimit);
+        startCountdownLoop();
+        startSpeechRecognitionForCard(card);
+      }
+
+      function updateTimerVisual(remaining, total) {
+        const pct = Math.max(0, Math.min(100, (remaining / total) * 100));
+        const fill = document.getElementById('timer-bar-fill');
+        fill.style.width = pct + '%';
+
+        fill.classList.remove('bg-teal-500', 'bg-amber-500', 'bg-rose-500');
+        if (pct > 45) {
+          fill.classList.add('bg-teal-500');
+        } else if (pct > 20) {
+          fill.classList.add('bg-amber-500');
+        } else {
+          fill.classList.add('bg-rose-500');
+        }
+
+        const numEl = document.getElementById('timer-numeric-display');
+        numEl.innerHTML = remaining.toFixed(1) + '<span class="text-sm font-semibold text-slate-400 ml-0.5">秒</span>';
+      }
+
+      function startCountdownLoop() {
+        clearTimers();
+        const limitMs = state.settings.timeLimit * 1000;
+        timerInterval = setInterval(() => {
+          if (state.session.paused || state.session.phase !== 'answering') return;
+          const elapsed = state.session.elapsedBeforePause + (performance.now() - state.session.cardStartTime);
+          const remainingMs = Math.max(0, limitMs - elapsed);
+          updateTimerVisual(remainingMs / 1000, state.settings.timeLimit);
+
+          if (remainingMs <= 0) {
+            handleTimeout();
+          }
+        }, 50);
+      }
+
+      function pauseSession() {
+        if (!state.session.active || state.session.paused) return;
+        state.session.paused = true;
+        if (state.session.phase === 'answering') {
+          state.session.elapsedBeforePause += (performance.now() - state.session.cardStartTime);
+        }
+        clearTimers();
+        stopSpeechRecognition();
+        document.getElementById('pause-overlay').classList.remove('hidden');
+      }
+
+      function resumeSession() {
+        if (!state.session.active || !state.session.paused) return;
+        state.session.paused = false;
+        document.getElementById('pause-overlay').classList.add('hidden');
+        if (state.session.phase === 'answering') {
+          state.session.cardStartTime = performance.now();
+          startCountdownLoop();
+          const card = state.session.deck[state.session.index];
+          if (card) startSpeechRecognitionForCard(card);
+        }
+      }
+
+      function markCorrect(judgeMethod = 'manual', transcript = '') {
+        if (!state.session.active || state.session.paused || state.session.phase !== 'answering') return;
+        clearTimers();
+        stopSpeechRecognition();
+        const card = state.session.deck[state.session.index];
+        const elapsedSec = Math.min(
+          state.settings.timeLimit,
+          (state.session.elapsedBeforePause + (performance.now() - state.session.cardStartTime)) / 1000
+        );
+
+        state.session.results.push({
+          card,
+          outcome: 'correct',
+          rt: Number(elapsedSec.toFixed(2)),
+          timeLimit: state.settings.timeLimit,
+          judgeMethod: judgeMethod === 'voice' ? 'voice' : 'manual',
+          transcript: transcript || lastTranscript || ''
+        });
+
+        if (judgeMethod === 'voice') {
+          showToast('🎙️ 正解を認識：「' + (transcript || card.word) + '」');
+        }
+        playSound('correct');
+
+        // Brief green flash then advance
+        const container = document.getElementById('training-card-container');
+        container.classList.remove('border-slate-200');
+        container.classList.add('border-emerald-400');
+
+        setTimeout(() => {
+          advanceToNextCard();
+        }, 180);
+      }
+
+      function markWrong() {
+        if (!state.session.active || state.session.paused || state.session.phase !== 'answering') return;
+        const elapsedSec = (state.session.elapsedBeforePause + (performance.now() - state.session.cardStartTime)) / 1000;
+        enterFeedbackPhase('wrong', Number(elapsedSec.toFixed(2)));
+      }
+
+      function handleTimeout() {
+        enterFeedbackPhase('timeout', state.settings.timeLimit);
+      }
+
+      function enterFeedbackPhase(outcome, rtSec) {
+        clearTimers();
+        stopSpeechRecognition();
+        state.session.phase = 'feedback';
+        state.session.repCount = 0;
+
+        const card = state.session.deck[state.session.index];
+        state.session.results.push({
+          card,
+          outcome, // 'timeout' | 'wrong'
+          rt: rtSec,
+          timeLimit: state.settings.timeLimit,
+          judgeMethod: outcome === 'timeout' ? 'timer' : 'manual',
+          transcript: lastTranscript || ''
+        });
+
+        playSound('timeout');
+        updateTimerVisual(0, state.settings.timeLimit);
+
+        // Visual alert border
+        const container = document.getElementById('training-card-container');
+        container.classList.remove('border-slate-200');
+        container.classList.add('border-rose-400', 'pulse-ring');
+
+        // Populate feedback text
+        const statusBadge = document.getElementById('feedback-status-badge');
+        if (outcome === 'timeout') {
+          statusBadge.textContent = '⏰ 時間切れ — 正答を3回音読しましょう';
+        } else {
+          statusBadge.textContent = '❌ 誤答 — 正答を3回音読しましょう';
+        }
+        document.getElementById('feedback-reading').textContent = card.reading;
+        document.getElementById('feedback-word').textContent = card.word;
+        document.getElementById('feedback-meta').textContent = 'カテゴリー：' + card.category + ' ／ ' + card.mora + 'モーラ';
+        const fbCode = document.getElementById('feedback-index-code');
+        const fbGojuon = document.getElementById('feedback-gojuon-tag');
+        const fbFreq = document.getElementById('feedback-freq-tag');
+        if (fbCode) fbCode.textContent = 'NO. ' + getCardIndexCode(card);
+        if (fbGojuon) fbGojuon.textContent = getGojuonRow(card.reading) + ' ・ 語頭「' + (card.reading ? card.reading.charAt(0) : '—') + '」';
+        if (fbFreq) fbFreq.textContent = (FREQ_META[card.freq]?.label || card.freq);
+
+        // Reset 3x repetition buttons
+        document.querySelectorAll('.rep-btn').forEach(btn => {
+          btn.classList.remove('border-teal-600', 'bg-teal-600', 'text-white');
+          btn.classList.add('border-slate-200', 'bg-white', 'text-slate-600');
+        });
+
+        // Switch UI panels
+        document.getElementById('phase-prompt').classList.add('hidden');
+        document.getElementById('phase-feedback').classList.remove('hidden');
+        document.getElementById('controls-answering').classList.add('hidden');
+        document.getElementById('controls-feedback').classList.remove('hidden');
+
+        const isLast = state.session.index >= state.session.deck.length - 1;
+        document.getElementById('btn-next-card-label').textContent =
+          isLast ? '結果を見る →' : '次のカードへ進む →';
+
+        if (state.settings.autoTts) {
+          setTimeout(() => speakWord(card.reading || card.word), 250);
+        }
+
+        // Auto-advance mode if selected
+        const autoNotice = document.getElementById('auto-advance-notice');
+        const repBox = document.getElementById('rep-tracker-box');
+        if (state.settings.advanceMode === 'auto-5s') {
+          repBox.classList.add('hidden');
+          autoNotice.classList.remove('hidden');
+          let secLeft = 5;
+          document.getElementById('auto-advance-sec').textContent = secLeft;
+          autoNextInterval = setInterval(() => {
+            if (state.session.paused) return;
+            secLeft -= 1;
+            document.getElementById('auto-advance-sec').textContent = Math.max(0, secLeft);
+            if (secLeft <= 0) {
+              clearTimers();
+              advanceToNextCard();
+            }
+          }, 1000);
+        } else {
+          repBox.classList.remove('hidden');
+          autoNotice.classList.add('hidden');
+        }
+      }
+
+      function markRepetition(num) {
+        if (state.session.phase !== 'feedback') return;
+        state.session.repCount = Math.max(state.session.repCount, num);
+        document.querySelectorAll('.rep-btn').forEach(btn => {
+          const n = parseInt(btn.dataset.rep, 10);
+          if (n <= state.session.repCount) {
+            btn.classList.add('border-teal-600', 'bg-teal-600', 'text-white');
+            btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-600');
+          }
+        });
+      }
+
+      function advanceToNextCard() {
+        clearTimers();
+        if (state.session.index + 1 >= state.session.deck.length) {
+          finishSession();
+        } else {
+          state.session.index += 1;
+          loadCurrentCard();
+        }
+      }
+
+      function finishSession() {
+        clearTimers();
+        stopSpeechRecognition();
+        state.session.active = false;
+        state.session.phase = 'idle';
+        switchView('results');
+      }
+
+      // ==================== RESULTS & ANALYTICS ====================
+      function renderResults() {
+        const emptyEl = document.getElementById('results-empty-state');
+        const contentEl = document.getElementById('results-content');
+        const logs = state.session.results;
+
+        if (!logs || logs.length === 0) {
+          emptyEl.classList.remove('hidden');
+          contentEl.classList.add('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+
+        const total = logs.length;
+        const correctLogs = logs.filter(r => r.outcome === 'correct');
+        const missedLogs = logs.filter(r => r.outcome !== 'correct');
+        const acc = total > 0 ? Math.round((correctLogs.length / total) * 100) : 0;
+        const avgRt = correctLogs.length > 0
+          ? (correctLogs.reduce((sum, r) => sum + r.rt, 0) / correctLogs.length).toFixed(2) + '秒'
+          : '—';
+
+        const freqLabel = state.session.isReviewSet
+          ? '復習セット（誤答・時間超過語）'
+          : (FREQ_META[state.settings.freq]?.label || 'カスタム');
+
+        document.getElementById('results-subtitle').textContent =
+          `${freqLabel} ・ 制限時間 ${Number(state.settings.timeLimit).toFixed(1)}秒 ・ ${total}問`;
+
+        document.getElementById('kpi-accuracy').textContent = acc + '%';
+        document.getElementById('kpi-correct-count').textContent = `${correctLogs.length} / ${total}`;
+        document.getElementById('kpi-avg-rt').textContent = avgRt;
+        document.getElementById('kpi-missed-count').textContent = missedLogs.length + '語';
+
+        const retryMissedBtn = document.getElementById('btn-retry-missed');
+        if (missedLogs.length > 0) {
+          retryMissedBtn.classList.remove('hidden');
+        } else {
+          retryMissedBtn.classList.add('hidden');
+        }
+
+        // Build Charting Summary Text
+        const missedWordsStr = missedLogs.length > 0
+          ? missedLogs.map(r => `${r.card.word}(${r.card.reading})`).join('、')
+          : 'なし';
+        const today = new Date();
+        const dateStr = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`;
+        const summaryText =
+          `【RISP呼称訓練記録】(${dateStr})\n` +
+          `条件：${freqLabel} ／ 制限時間 ${Number(state.settings.timeLimit).toFixed(1)}秒 ／ ${total}問\n` +
+          `成績：時間内正答率 ${acc}%（${correctLogs.length}/${total}問）、正答時平均反応時間 ${avgRt}\n` +
+          `誤答・時間超過語（3回音読実施）：${missedWordsStr}`;
+        document.getElementById('chart-summary-text').value = summaryText;
+
+        // Render Table
+        const tbody = document.getElementById('results-table-body');
+        tbody.innerHTML = logs.map((r, i) => {
+          const fm = FREQ_META[r.card.freq] || FREQ_META.mid;
+          const statusHtml = r.outcome === 'correct'
+            ? '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">⭕ 正答</span>'
+            : (r.outcome === 'timeout'
+              ? '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">⏰ 時間超過</span>'
+              : '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">❌ 誤答</span>');
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4 text-slate-500 font-mono">${i + 1}</td>
+              <td class="py-2.5 px-4 font-bold text-slate-800">${r.card.visual ? r.card.visual + ' ' : ''}${r.card.word} <span class="font-normal text-slate-500 text-xs">(${r.card.reading})</span></td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${fm.badgeClass}">${fm.label}</span></td>
+              <td class="py-2.5 px-4 text-slate-600">${r.card.mora}</td>
+              <td class="py-2.5 px-4">${statusHtml}</td>
+              <td class="py-2.5 px-4 font-mono text-slate-700">${r.outcome === 'timeout' ? '超過 (' + r.timeLimit.toFixed(1) + '秒)' : r.rt.toFixed(2) + '秒'}</td>
+              <td class="py-2.5 px-4 text-xs text-slate-600">${r.judgeMethod === 'voice' ? '🎙️ 音声' : (r.judgeMethod === 'timer' ? '⏰ 自動' : '👆 手動')}${r.transcript ? ' <span class="text-slate-400">(' + r.transcript + ')</span>' : ''}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Render Chart.js
+        renderRtChart(logs);
+      }
+
+      function renderRtChart(logs) {
+        const canvas = document.getElementById('rt-chart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        if (state.rtChart) {
+          state.rtChart.destroy();
+          state.rtChart = null;
+        }
+
+        const labels = logs.map(r => r.card.word);
+        const dataVals = logs.map(r => r.rt);
+        const bgColors = logs.map(r => r.outcome === 'correct' ? 'rgba(13, 148, 136, 0.85)' : 'rgba(225, 29, 72, 0.8)');
+        const limitVal = state.settings.timeLimit;
+
+        state.rtChart = new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '反応時間 (秒)',
+                data: dataVals,
+                backgroundColor: bgColors,
+                borderRadius: 6,
+                maxBarThickness: 38
+              },
+              {
+                type: 'line',
+                label: '制限時間ライン (' + limitVal.toFixed(1) + '秒)',
+                data: labels.map(() => limitVal),
+                borderColor: '#475569',
+                borderWidth: 2,
+                borderDash: [6, 4],
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                suggestedMax: limitVal + 0.5,
+                title: { display: true, text: '秒' }
+              }
+            },
+            plugins: {
+              legend: { position: 'bottom' }
+            }
+          }
+        });
+      }
+
+      function copySummaryText() {
+        const text = document.getElementById('chart-summary-text').value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('カルテ記載用サマリーをコピーしました');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.getElementById('chart-summary-text');
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('カルテ記載用サマリーをコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました。手動で選択してコピーしてください');
+        }
+      }
+
+      function exportCsv() {
+        const logs = state.session.results;
+        if (!logs || logs.length === 0) return;
+        const header = ['番号', '単語', 'よみ', '頻度帯', 'モーラ数', 'カテゴリー', '結果', '反応時間(秒)', '制限時間(秒)', '判定方法', '音声認識テキスト'];
+        const rows = logs.map((r, i) => [
+          i + 1,
+          r.card.word,
+          r.card.reading,
+          FREQ_META[r.card.freq]?.label || r.card.freq,
+          r.card.mora,
+          r.card.category,
+          r.outcome === 'correct' ? '正答' : (r.outcome === 'timeout' ? '時間超過' : '誤答'),
+          r.rt.toFixed(2),
+          r.timeLimit.toFixed(1),
+          r.judgeMethod === 'voice' ? '音声認識' : (r.judgeMethod === 'timer' ? '自動時間超過' : '手動'),
+          r.transcript || ''
+        ]);
+        const csv = '\uFEFF' + [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `risp_result_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSVファイルを保存しました');
+      }
+
+      // ==================== LIBRARY VIEW ====================
+      function renderLibrary() {
+        const grid = document.getElementById('library-grid');
+        const q = state.libQuery.trim().toLowerCase();
+        const list = state.cards.filter(c => {
+          const matchFreq = state.libFilter === 'all' || c.freq === state.libFilter;
+          const matchCat = state.libCategory === 'all' || c.category === state.libCategory;
+          const matchQuery = !q ||
+            c.word.toLowerCase().includes(q) ||
+            c.reading.toLowerCase().includes(q) ||
+            c.category.toLowerCase().includes(q) ||
+            getGojuonRow(c.reading).includes(q);
+          return matchFreq && matchCat && matchQuery;
+        });
+
+        if (state.libSort === 'kana') {
+          list.sort((a, b) => a.reading.localeCompare(b.reading, 'ja'));
+        } else if (state.libSort === 'mora-asc') {
+          list.sort((a, b) => a.mora - b.mora || a.reading.localeCompare(b.reading, 'ja'));
+        } else if (state.libSort === 'category') {
+          list.sort((a, b) => a.category.localeCompare(b.category, 'ja') || a.reading.localeCompare(b.reading, 'ja'));
+        }
+
+        if (list.length === 0) {
+          grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-slate-400">該当する絵カードがありません</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(c => {
+          const fm = FREQ_META[c.freq] || FREQ_META.mid;
+          const visualHtml = c.imageData
+            ? `<img src="${c.imageData}" alt="${c.word}" class="w-full h-24 object-contain mx-auto rounded-md bg-white" />`
+            : `<div class="text-5xl leading-none py-2 select-none lib-emoji-matte">${c.visual}</div>`;
+          const delBtn = c.isCustom
+            ? `<button type="button" data-delete-id="${c.id}" class="del-card-btn text-[10px] text-rose-500 hover:text-rose-700 font-bold" title="削除">✕</button>`
+            : '';
+          return `
+            <div class="relative bg-white border border-slate-300 rounded-xl p-2.5 text-center flex flex-col justify-between gap-1.5 shadow-sm hover:border-teal-500 transition">
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="font-mono font-semibold text-slate-400">${getCardIndexCode(c)}</span>
+                <span class="font-bold px-1.5 py-0.5 rounded-full ${fm.badgeClass}">${fm.label}</span>
+                ${delBtn}
+              </div>
+              <div class="bg-white border border-slate-200 rounded-lg p-1 flex items-center justify-center min-h-[6.25rem]">
+                ${visualHtml}
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-slate-800">${c.word}</div>
+                <div class="text-[11px] text-slate-500">${c.reading}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${c.category} ・ ${getGojuonRow(c.reading)} ・ ${c.mora}拍</div>
+              </div>
+              <div class="grid grid-cols-2 gap-1 pt-0.5">
+                <button type="button" data-speak="${c.reading}" class="lib-speak-btn text-[10px] font-semibold text-teal-700 hover:bg-teal-50 py-1 rounded-md border border-teal-200 bg-white">
+                  🔊 音声
+                </button>
+                <button type="button" data-replace-id="${c.id}" class="lib-replace-btn text-[10px] font-semibold text-slate-600 hover:bg-slate-100 py-1 rounded-md border border-slate-200 bg-slate-50">
+                  🖼 画像
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      function bindEvents() {
+        // Navigation
+        document.getElementById('nav-setup').addEventListener('click', () => switchView('setup'));
+        document.getElementById('nav-training').addEventListener('click', () => switchView('training'));
+        document.getElementById('nav-results').addEventListener('click', () => switchView('results'));
+        document.getElementById('nav-library').addEventListener('click', () => switchView('library'));
+
+        // Setup selectors
+        document.querySelectorAll('.freq-btn').forEach(btn => {
+          btn.addEventListener('click', () => selectFreq(btn.dataset.freq));
+        });
+        document.querySelectorAll('.time-btn').forEach(btn => {
+          btn.addEventListener('click', () => selectTime(btn.dataset.time));
+        });
+
+        document.getElementById('toggle-advanced-time').addEventListener('click', () => {
+          const panel = document.getElementById('advanced-time-panel');
+          const arrow = document.getElementById('advanced-time-arrow');
+          const hidden = panel.classList.toggle('hidden');
+          arrow.textContent = hidden ? '▸' : '▾';
+        });
+
+        document.getElementById('toggle-illust-only').addEventListener('change', e => {
+          state.settings.illustOnly = e.target.checked;
+
+          updateSetupCounts();
+        });
+        document.getElementById('select-category').addEventListener('change', e => {
+          state.settings.category = e.target.value;
+          updateSetupCounts();
+        });
+        document.getElementById('select-count').addEventListener('change', e => {
+          state.settings.count = e.target.value;
+        });
+        document.getElementById('select-order').addEventListener('change', e => {
+          state.settings.order = e.target.value;
+        });
+        document.getElementById('select-timer-display').addEventListener('change', e => {
+          state.settings.timerDisplay = e.target.value;
+        });
+        document.getElementById('select-sound').addEventListener('change', e => {
+          state.settings.sound = e.target.value;
+        });
+        document.getElementById('btn-test-sound').addEventListener('click', () => {
+          if (state.settings.sound === 'mute') {
+            showToast('現在「無音」に設定されています');
+          } else {
+            playSound('timeout');
+          }
+        });
+        document.getElementById('toggle-voice-judge').addEventListener('change', e => {
+          state.settings.voiceJudge = e.target.checked;
+          const opts = document.getElementById('voice-judge-options');
+          opts.classList.toggle('opacity-50', !e.target.checked);
+          opts.classList.toggle('pointer-events-none', !e.target.checked);
+        });
+        document.getElementById('select-voice-match').addEventListener('change', e => {
+          state.settings.voiceMatchMode = e.target.value;
+        });
+        document.getElementById('btn-test-mic').addEventListener('click', testMicrophone);
+        document.getElementById('toggle-auto-tts').addEventListener('change', e => {
+          state.settings.autoTts = e.target.checked;
+        });
+        document.getElementById('select-advance-mode').addEventListener('change', e => {
+          state.settings.advanceMode = e.target.value;
+        });
+
+        document.getElementById('btn-quick-start').addEventListener('click', () => startSession());
+        document.getElementById('btn-start-session').addEventListener('click', () => startSession());
+
+        // Training controls
+        document.getElementById('btn-goto-setup-from-empty').addEventListener('click', () => switchView('setup'));
+        document.getElementById('btn-pause').addEventListener('click', pauseSession);
+        document.getElementById('btn-resume').addEventListener('click', resumeSession);
+        document.getElementById('btn-abort').addEventListener('click', () => {
+          if (state.session.results.length > 0) {
+            finishSession();
+          } else {
+            clearTimers();
+            state.session.active = false;
+            switchView('setup');
+          }
+        });
+
+        document.getElementById('btn-mark-correct').addEventListener('click', () => markCorrect('manual'));
+        document.getElementById('btn-mark-wrong').addEventListener('click', markWrong);
+        document.getElementById('btn-next-card').addEventListener('click', advanceToNextCard);
+        document.getElementById('btn-speak-word').addEventListener('click', () => {
+          const card = state.session.deck[state.session.index];
+          if (card) speakWord(card.reading || card.word);
+        });
+
+        document.querySelectorAll('.rep-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            markRepetition(parseInt(btn.dataset.rep, 10));
+          });
+        });
+
+        // Results controls
+        document.getElementById('btn-results-goto-setup').addEventListener('click', () => switchView('setup'));
+        document.getElementById('btn-copy-summary').addEventListener('click', copySummaryText);
+        document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
+        document.getElementById('btn-retry-same').addEventListener('click', () => startSession());
+        document.getElementById('btn-retry-missed').addEventListener('click', () => {
+          const missedCards = state.session.results.filter(r => r.outcome !== 'correct').map(r => r.card);
+          if (missedCards.length > 0) {
+            startSession(missedCards, true);
+          }
+        });
+
+        // Library controls
+        document.querySelectorAll('.lib-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.libFilter = btn.dataset.libFreq;
+            document.querySelectorAll('.lib-filter-btn').forEach(b => {
+              const active = b.dataset.libFreq === state.libFilter;
+              b.classList.toggle('bg-teal-600', active);
+              b.classList.toggle('text-white', active);
+              b.classList.toggle('bg-slate-100', !active);
+              b.classList.toggle('text-slate-700', !active);
+            });
+            renderLibrary();
+          });
+        });
+        document.getElementById('lib-category-select').addEventListener('change', e => {
+          state.libCategory = e.target.value;
+          renderLibrary();
+        });
+        document.getElementById('lib-sort-select').addEventListener('change', e => {
+          state.libSort = e.target.value;
+          renderLibrary();
+        });
+        document.getElementById('lib-search-input').addEventListener('input', e => {
+          state.libQuery = e.target.value;
+          renderLibrary();
+        });
+
+        // Single-card image replacement
+        const replaceInput = document.getElementById('input-replace-card-image');
+        replaceInput.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          const targetId = state.replacingCardId;
+          if (!file || !targetId) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const card = state.cards.find(c => c.id === targetId);
+            if (card) {
+              card.imageData = ev.target.result;
+              state.imageOverrides[targetId] = ev.target.result;
+              saveImageOverrides();
+              renderLibrary();
+              showToast(`「${card.word}」の絵カード画像を差し替えました`);
+            }
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+
+        // Bulk image linking by filename (e.g., いぬ.png / 犬.jpg / h01.png)
+        document.getElementById('input-bulk-images').addEventListener('change', e => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          let matchedCount = 0;
+          let doneCount = 0;
+          files.forEach(file => {
+            const stem = file.name.replace(/\.[^.]+$/, '').trim().toLowerCase();
+            const card = state.cards.find(c =>
+              c.word.toLowerCase() === stem ||
+              c.reading.toLowerCase() === stem ||
+              c.id.toLowerCase() === stem
+            );
+            if (card) {
+              const reader = new FileReader();
+              reader.onload = ev => {
+                card.imageData = ev.target.result;
+                state.imageOverrides[card.id] = ev.target.result;
+                matchedCount += 1;
+                doneCount += 1;
+                if (doneCount === files.length) {
+                  saveImageOverrides();
+                  renderLibrary();
+                  showToast(`${matchedCount}枚の画像を該当カードへ紐付けました`);
+                }
+              };
+              reader.readAsDataURL(file);
+            } else {
+              doneCount += 1;
+              if (doneCount === files.length) {
+                if (matchedCount > 0) saveImageOverrides();
+                renderLibrary();
+                showToast(matchedCount > 0
+                  ? `${matchedCount}枚の画像を紐付けました（ファイル名を単語または読みと一致させてください）`
+                  : '一致するカードが見つかりませんでした（例：犬.png / いぬ.jpg / h01.png）');
+              }
+            }
+          });
+          e.target.value = '';
+        });
+
+        document.getElementById('library-grid').addEventListener('click', e => {
+          const speakBtn = e.target.closest('.lib-speak-btn');
+          if (speakBtn) {
+            speakWord(speakBtn.dataset.speak);
+            return;
+          }
+          const replaceBtn = e.target.closest('.lib-replace-btn');
+          if (replaceBtn) {
+            state.replacingCardId = replaceBtn.dataset.replaceId;
+            replaceInput.click();
+            return;
+          }
+          const delBtn = e.target.closest('.del-card-btn');
+          if (delBtn) {
+            const id = delBtn.dataset.deleteId;
+            state.cards = state.cards.filter(c => c.id !== id);
+            delete state.imageOverrides[id];
+            saveCustomCards();
+            saveImageOverrides();
+            populateCategoryDropdowns();
+            renderLibrary();
+            updateSetupCounts();
+            showToast('カスタムカードを削除しました');
+          }
+        });
+
+        // Custom Card Modal
+        const modal = document.getElementById('modal-add-card');
+        document.getElementById('btn-open-add-modal').addEventListener('click', () => modal.classList.remove('hidden'));
+        document.getElementById('btn-close-add-modal').addEventListener('click', () => modal.classList.add('hidden'));
+        document.getElementById('btn-cancel-add-modal').addEventListener('click', () => modal.classList.add('hidden'));
+
+        document.getElementById('form-add-card').addEventListener('submit', e => {
+          e.preventDefault();
+          const word = document.getElementById('input-card-word').value.trim();
+          const reading = document.getElementById('input-card-reading').value.trim();
+          const mora = parseInt(document.getElementById('input-card-mora').value, 10) || reading.length;
+          const freq = document.getElementById('input-card-freq').value;
+          const category = document.getElementById('input-card-category').value.trim() || 'カスタム';
+          const emoji = document.getElementById('input-card-emoji').value.trim() || '🗂️';
+          const fileInput = document.getElementById('input-card-image');
+
+          const finalizeAdd = (imageData) => {
+            const newCard = {
+              id: 'c_' + Date.now(),
+              word,
+              reading,
+              mora,
+              freq,
+              category,
+              visual: emoji,
+              imageData: imageData || null,
+              isCustom: true
+            };
+            state.cards.push(newCard);
+            saveCustomCards();
+            e.target.reset();
+            modal.classList.add('hidden');
+            renderLibrary();
+            updateSetupCounts();
+            showToast(`「${word}」を絵カードに追加しました`);
+          };
+
+          if (fileInput.files && fileInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = ev => finalizeAdd(ev.target.result);
+            reader.readAsDataURL(fileInput.files[0]);
+          } else {
+            finalizeAdd(null);
+          }
+        });
+
+        // Keyboard shortcuts for clinical PC use
+        document.addEventListener('keydown', e => {
+          if (state.view !== 'training' || !state.session.active) return;
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+
+          if (e.code === 'Space' || e.code === 'Enter') {
+            e.preventDefault();
+            if (state.session.paused) {
+              resumeSession();
+            } else if (state.session.phase === 'answering') {
+              markCorrect();
+            } else if (state.session.phase === 'feedback') {
+              advanceToNextCard();
+            }
+          } else if (e.key === 'x' || e.key === 'X' || e.code === 'ArrowDown') {
+            if (state.session.phase === 'answering' && !state.session.paused) {
+              e.preventDefault();
+              markWrong();
+            }
+          } else if (e.key === 'p' || e.key === 'P') {
+            e.preventDefault();
+            if (state.session.paused) resumeSession();
+            else pauseSession();
+          } else if (e.key === 'r' || e.key === 'R') {
+            if (state.session.phase === 'feedback') {
+              const card = state.session.deck[state.session.index];
+              if (card) speakWord(card.reading || card.word);
+            }
+          } else if (['1', '2', '3'].includes(e.key) && state.session.phase === 'feedback') {
+            markRepetition(parseInt(e.key, 10));
+          }
+        });
+      }
+
+      // ==================== INIT ====================
+      loadCustomCards();
+      populateCategoryDropdowns();
+      bindEvents();
+      updateSpeechSupportBadge();
+      updateSetupCounts();
+    })();
+  </script>
+</body>
+</html>
