@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RISP 呼称訓練サポート — 失語症リハビリテーション</title>
+  <title>即時呼称（RISP）アプリ</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -12,7 +12,7 @@
     }
     body {
       font-family: var(--font-sans);
-      background-color: #f4f7f9;
+      background-color: #f8fafc;
       color: #1e293b;
       -webkit-font-smoothing: antialiased;
     }
@@ -27,12 +27,9 @@
     }
     /* ActCard-inspired physical index card styling (adult clinical standard) */
     .actcard-frame {
-      background: linear-gradient(180deg, #ffffff 0%, #fcfdfd 100%);
-      border: 1.5px solid #cbd5e1;
-      box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.9) inset,
-        0 8px 20px -8px rgba(15, 23, 42, 0.10),
-        0 2px 4px rgba(15, 23, 42, 0.04);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
       position: relative;
     }
     .actcard-frame::after {
@@ -40,13 +37,13 @@
       position: absolute;
       inset: 8px;
       border: 1px solid #e2e8f0;
-      border-radius: 14px;
+      border-radius: 8px;
       pointer-events: none;
     }
     .actcard-back-box {
       background: #ffffff;
-      border: 1.5px solid #94a3b8;
-      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.09);
+      border: 1px solid #94a3b8;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
       position: relative;
     }
     .timer-bar-fill {
@@ -74,17 +71,17 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+        <div class="w-8 h-8 rounded-md bg-teal-700 text-white flex items-center justify-center font-bold text-sm shrink-0">
           R
         </div>
         <div class="truncate">
-          <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight truncate">RISP 呼称訓練サポート</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block">Repeated, Increasingly-Speeded Production 臨床補助アプリ</p>
+          <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight truncate">即時呼称（RISP）アプリ</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">失語症 呼称訓練サポート</p>
         </div>
       </div>
 
       <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0" aria-label="メインナビゲーション">
-        <button id="nav-setup" type="button" class="nav-btn px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors bg-white text-teal-700 shadow-sm">
+        <button id="nav-setup" type="button" class="nav-btn px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors bg-white text-teal-700">
           設定
         </button>
         <button id="nav-training" type="button" class="nav-btn px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors text-slate-600 hover:text-slate-900">
@@ -105,20 +102,17 @@
 
     <!-- ==================== VIEW 1: SETUP ==================== -->
     <section id="view-setup" class="space-y-5 fade-in">
-      <!-- Clinical Banner -->
-      <div class="bg-gradient-to-r from-teal-700 to-cyan-700 text-white rounded-2xl p-5 sm:p-6 shadow-sm">
+      <!-- Clinical Header -->
+      <div class="bg-white border border-slate-200 rounded-lg p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1.5">
-            <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 px-2.5 py-0.5 rounded-full">
-              厳密な制限時間統制・自動フィードバック
-            </span>
-            <h2 class="text-lg sm:text-xl font-bold">「うーん…」で待ってしまう課題を、自動タイマーで解決</h2>
-            <p class="text-xs sm:text-sm text-teal-50/90 leading-relaxed max-w-2xl">
-              設定した秒数で自動的にタイムアップ音と正答文字を提示し、RISPの「誤答・時間超過時の3回音読」へスムーズに移行します。スタッフが口頭で区切る心理的負担を軽減します。
+          <div class="space-y-1">
+            <h2 class="text-lg font-bold text-slate-900">即時呼称（RISP）アプリ</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
+              設定した制限時間で自動タイマーと正答提示を行い、誤答・時間超過時の3回音読へ移行します。
             </p>
           </div>
-          <button id="btn-quick-start" type="button" class="shrink-0 bg-white text-teal-800 hover:bg-teal-50 active:scale-[0.98] font-bold px-5 py-3 rounded-xl shadow transition flex items-center justify-center gap-2 text-sm sm:text-base">
-            <span>▶ 今の設定で訓練開始</span>
+          <button id="btn-quick-start" type="button" class="shrink-0 bg-teal-700 text-white hover:bg-teal-800 font-semibold px-5 py-2.5 rounded-md transition text-sm">
+            今の設定で訓練を開始
           </button>
         </div>
       </div>
@@ -128,7 +122,7 @@
         <div class="lg:col-span-7 space-y-5">
 
           <!-- Step 1: Frequency Selection -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+          <div class="bg-white rounded-lg border border-slate-200 p-5 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm sm:text-base font-bold text-slate-800">1. 語彙頻度帯を選択</h3>
@@ -180,7 +174,7 @@
           </div>
 
           <!-- Step 2: Time Limit (Difficulty) -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+          <div class="bg-white rounded-lg border border-slate-200 p-5 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm sm:text-base font-bold text-slate-800">2. 制限時間（難易度）を設定</h3>
@@ -226,7 +220,7 @@
           </div>
 
           <!-- Step 3: Category, Session Length & Order -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="bg-white rounded-lg border border-slate-200 p-5">
             <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-3">3. カテゴリー・出題数・出題順</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
@@ -262,7 +256,7 @@
 
         <!-- Right Column: Clinical Delivery Options -->
         <div class="lg:col-span-5 space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="bg-white rounded-lg border border-slate-200 p-5 space-y-4">
             <div>
               <h3 class="text-sm sm:text-base font-bold text-slate-800">4. 臨床フィードバック設定</h3>
               <p class="text-xs text-slate-500">患者様の焦りや特性に合わせて調整できます</p>
@@ -289,7 +283,7 @@
                   <option value="mute">無音（視覚提示のみ）</option>
                 </select>
                 <button id="btn-test-sound" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 shrink-0">
-                  🔊 試聴
+                  試聴
                 </button>
               </div>
             </div>
@@ -299,7 +293,7 @@
               <div class="flex items-start justify-between gap-3">
                 <div>
                   <div class="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-                    <span>🎙️ 音声認識で自動正誤判定</span>
+                    <span>音声認識で自動正誤判定</span>
                     <span id="sr-support-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">確認中</span>
                   </div>
                   <p class="text-[11px] text-slate-500">制限時間内に患者様が正答を言うと自動で正解判定して次へ進みます（手動ボタンも併用可）</p>
@@ -313,7 +307,7 @@
                   <option value="strict">厳密判定（単語のみ一致で正答）</option>
                 </select>
                 <button id="btn-test-mic" type="button" class="sm:col-span-4 px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">
-                  🎙️ マイク試聴
+                  マイク試聴
                 </button>
               </div>
               <p id="mic-test-status" class="hidden text-[11px] text-teal-700 bg-teal-50 border border-teal-100 rounded-lg px-2.5 py-1.5"></p>
@@ -338,13 +332,13 @@
             </div>
 
             <!-- Main Start CTA -->
-            <button id="btn-start-session" type="button" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
-              <span>▶ 訓練をスタートする</span>
+            <button id="btn-start-session" type="button" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-base transition flex items-center justify-center gap-2">
+              <span>訓練を開始</span>
             </button>
           </div>
 
           <!-- Shortcut Guide -->
-          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 text-xs text-slate-600 space-y-2">
+          <div class="bg-slate-50 rounded-lg border border-slate-200 p-4 text-xs text-slate-600 space-y-2">
             <div class="font-bold text-slate-700 flex items-center gap-1.5">
               <span>⌨️ PC操作ショートカット（画面から目を離さず操作可能）</span>
             </div>
@@ -362,7 +356,7 @@
     <!-- ==================== VIEW 2: TRAINING ==================== -->
     <section id="view-training" class="hidden space-y-4 fade-in">
       <!-- Top Session Status Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <div class="bg-white rounded-lg border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <span id="train-progress-text" class="text-sm font-extrabold text-slate-800">1 / 10</span>
           <span id="train-freq-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">高頻度</span>
@@ -371,7 +365,7 @@
 
         <div class="flex items-center gap-2">
           <button id="btn-pause" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
-            ⏸ 一時停止
+            一時停止
           </button>
           <button id="btn-abort" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">
             終了
@@ -380,7 +374,7 @@
       </div>
 
       <!-- Patient-Facing Picture Card Stage -->
-      <div id="training-card-container" class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm overflow-hidden transition-colors">
+      <div id="training-card-container" class="bg-white rounded-xl border-2 border-slate-200 overflow-hidden transition-colors">
         <!-- Timer Progress Strip -->
         <div id="timer-bar-wrapper" class="w-full h-3 bg-slate-100 overflow-hidden">
           <div id="timer-bar-fill" class="timer-bar-fill h-full bg-teal-500 w-full"></div>
@@ -396,13 +390,13 @@
           <div id="pause-overlay" class="hidden absolute inset-0 bg-white/95 backdrop-blur-sm z-20 flex flex-col items-center justify-center gap-4">
             <div class="text-xl font-bold text-slate-700">一時停止中</div>
             <button id="btn-resume" type="button" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow">
-              ▶ 再開する
+              再開
             </button>
           </div>
 
           <!-- Pre-start / Ready State (shown if user clicks Training tab directly) -->
           <div id="training-empty-state" class="hidden text-center space-y-4 py-8">
-            <div class="text-4xl">🗂️</div>
+            
             <div class="text-base font-bold text-slate-700">まだ訓練セッションが開始されていません</div>
             <p class="text-xs text-slate-500">設定画面から頻度帯と制限時間を選んで開始してください。</p>
             <button id="btn-goto-setup-from-empty" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700">
@@ -413,7 +407,7 @@
           <!-- Active Card Content -->
           <div id="training-active-content" class="w-full flex flex-col items-center justify-center text-center space-y-5">
             <!-- ActCard-inspired Front Visual Slot (125:75-ish clean white card, minimal distraction) -->
-            <div id="card-visual-box" class="actcard-frame w-full max-w-[440px] aspect-[5/3] rounded-2xl flex items-center justify-center overflow-hidden px-6 py-5 mx-auto">
+            <div id="card-visual-box" class="actcard-frame w-full max-w-[440px] aspect-[5/3] rounded-lg flex items-center justify-center overflow-hidden px-6 py-5 mx-auto">
               <span id="card-visual-emoji" class="card-visual-emoji">🐶</span>
               <img id="card-visual-img" src="" alt="絵カード" class="hidden w-full h-full object-contain bg-white" onerror="this.classList.add('hidden'); document.getElementById('card-visual-emoji').classList.remove('hidden');" />
               <span id="card-index-corner" class="absolute bottom-3 right-4 text-[10px] font-mono font-semibold text-slate-300 tracking-wider select-none">H-01</span>
@@ -429,19 +423,19 @@
                 </div>
                 <div id="sr-transcript-text" class="text-sm font-semibold text-slate-800 min-h-[1.25rem]">（お話しください）</div>
               </div>
-              <p id="phase-prompt-sub" class="text-xs text-slate-400">時間内に呼称できたらスタッフが「⭕ 正解」を押してください</p>
+              <p id="phase-prompt-sub" class="text-xs text-slate-400">時間内に呼称できたら「正答」を押してください</p>
             </div>
 
             <!-- Phase B: Feedback / 3x Repetition Guide (Shown on Timeout or Error) -->
             <div id="phase-feedback" class="hidden w-full max-w-md space-y-4 fade-in">
               <div class="flex items-center justify-center gap-2">
                 <span id="feedback-status-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">
-                  ⏰ 時間切れ — 一緒に3回音読しましょう
+                  時間切れ — 正答を3回音読しましょう
                 </span>
               </div>
 
               <!-- ActCard-inspired Back Face (Answer + Metadata Index) -->
-              <div class="actcard-back-box rounded-2xl overflow-hidden text-center">
+              <div class="actcard-back-box rounded-lg overflow-hidden text-center">
                 <div class="flex items-center justify-between px-4 py-1.5 bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 tracking-wide">
                   <span id="feedback-index-code" class="font-mono">NO. H-01</span>
                   <span id="feedback-gojuon-tag">あ行 ・ 語頭「い」</span>
@@ -480,15 +474,15 @@
       </div>
 
       <!-- Discrete Therapist Control Bar -->
-      <div id="therapist-controls" class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+      <div id="therapist-controls" class="bg-white rounded-lg border border-slate-200 p-3.5 sm:p-4">
         <!-- Controls during Active Countdown -->
         <div id="controls-answering" class="grid grid-cols-2 gap-3">
-          <button id="btn-mark-correct" type="button" class="py-4 sm:py-5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-base sm:text-lg shadow-sm transition flex items-center justify-center gap-2">
-            <span>⭕ 正解（次へ）</span>
+          <button id="btn-mark-correct" type="button" class="py-4 sm:py-5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-base sm:text-lg transition flex items-center justify-center gap-2">
+            <span>正答（次へ）</span>
             <span class="hidden sm:inline text-xs font-normal bg-white/20 px-1.5 py-0.5 rounded">Space</span>
           </button>
-          <button id="btn-mark-wrong" type="button" class="py-4 sm:py-5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-extrabold text-base sm:text-lg shadow-sm transition flex items-center justify-center gap-2">
-            <span>❌ 誤答（解答表示）</span>
+          <button id="btn-mark-wrong" type="button" class="py-4 sm:py-5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-extrabold text-base sm:text-lg transition flex items-center justify-center gap-2">
+            <span>誤答（解答表示）</span>
             <span class="hidden sm:inline text-xs font-normal bg-white/20 px-1.5 py-0.5 rounded">X</span>
           </button>
         </div>
@@ -496,9 +490,9 @@
         <!-- Controls during Feedback / 3x Repetition -->
         <div id="controls-feedback" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-3">
           <button id="btn-speak-word" type="button" class="sm:col-span-4 py-3.5 px-4 rounded-xl border-2 border-teal-600 bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2">
-            <span>🔊 音声で読み上げ</span>
+            <span>音声で読み上げ</span>
           </button>
-          <button id="btn-next-card" type="button" class="sm:col-span-8 py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-sm transition flex items-center justify-center gap-2">
+          <button id="btn-next-card" type="button" class="sm:col-span-8 py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg transition flex items-center justify-center gap-2">
             <span id="btn-next-card-label">次のカードへ進む →</span>
             <span class="hidden sm:inline text-xs font-normal bg-white/20 px-1.5 py-0.5 rounded">Space</span>
           </button>
@@ -508,8 +502,8 @@
 
     <!-- ==================== VIEW 3: RESULTS ==================== -->
     <section id="view-results" class="hidden space-y-5 fade-in">
-      <div id="results-empty-state" class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-        <div class="text-4xl">📊</div>
+      <div id="results-empty-state" class="bg-white rounded-lg border border-slate-200 p-10 text-center space-y-3">
+        
         <h3 class="text-base font-bold text-slate-700">まだ訓練結果がありません</h3>
         <p class="text-xs text-slate-500">訓練を完了すると、正答率・反応時間グラフ・カルテ記載用サマリーが表示されます。</p>
         <button id="btn-results-goto-setup" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700">
@@ -525,11 +519,11 @@
             <p id="results-subtitle" class="text-xs text-slate-500">高頻度 ・ 制限時間 3.0秒 ・ 10問</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-retry-missed" type="button" class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            <button id="btn-retry-missed" type="button" class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition">
               🔁 誤答・時間切れ語のみ再練習
             </button>
-            <button id="btn-retry-same" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-              ▶ 同じ条件でもう1セット
+            <button id="btn-retry-same" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold transition">
+              同じ条件でもう1セット
             </button>
             <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
               ⬇ CSV保存
@@ -539,26 +533,26 @@
 
         <!-- KPI Row -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="bg-white rounded-lg border border-slate-200 p-4">
             <div class="text-xs font-medium text-slate-500">時間内正答率</div>
             <div id="kpi-accuracy" class="text-2xl sm:text-3xl font-extrabold text-teal-700 mt-1">0%</div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="bg-white rounded-lg border border-slate-200 p-4">
             <div class="text-xs font-medium text-slate-500">時間内正答数</div>
             <div id="kpi-correct-count" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">0 / 0</div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="bg-white rounded-lg border border-slate-200 p-4">
             <div class="text-xs font-medium text-slate-500">平均反応時間（正答）</div>
             <div id="kpi-avg-rt" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">—</div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="bg-white rounded-lg border border-slate-200 p-4">
             <div class="text-xs font-medium text-slate-500">誤答・時間超過</div>
             <div id="kpi-missed-count" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">0語</div>
           </div>
         </div>
 
         <!-- Reaction Time Chart -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="bg-white rounded-lg border border-slate-200 p-5">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-bold text-slate-800">語彙別 反応時間（秒）</h3>
             <span class="text-[11px] text-slate-500">緑：時間内正答 ／ 赤：誤答・時間超過</span>
@@ -569,18 +563,18 @@
         </div>
 
         <!-- Charting Summary Box -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="bg-white rounded-lg border border-slate-200 p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-800">カルテ記載用サマリー</h3>
             <button id="btn-copy-summary" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
-              📋 テキストをコピー
+              テキストをコピー
             </button>
           </div>
           <textarea id="chart-summary-text" rows="4" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm text-slate-700 font-mono leading-relaxed focus:outline-none"></textarea>
         </div>
 
         <!-- Detailed Item Table -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
           <div class="px-5 py-3.5 border-b border-slate-100">
             <h3 class="text-sm font-bold text-slate-800">問題別ログ</h3>
           </div>
@@ -607,7 +601,7 @@
 
     <!-- ==================== VIEW 4: CARD LIBRARY ==================== -->
     <section id="view-library" class="hidden space-y-5 fade-in">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="bg-white rounded-lg border border-slate-200 p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-800">収録絵カード一覧（アクトカード式インデックス）</h2>
@@ -618,7 +612,7 @@
               📁 画像を一括紐付け
             </label>
             <input id="input-bulk-images" type="file" accept="image/*" multiple class="hidden" />
-            <button id="btn-open-add-modal" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            <button id="btn-open-add-modal" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold transition">
               ＋ 新規カード追加
             </button>
           </div>
@@ -654,7 +648,7 @@
 
   <!-- Custom Card Modal -->
   <div id="modal-add-card" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 fade-in">
+    <div class="bg-white rounded-lg max-w-md w-full p-5 shadow-xl space-y-4 fade-in">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-800">カスタム絵カードを追加</h3>
         <button id="btn-close-add-modal" type="button" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
@@ -1928,7 +1922,7 @@
         if (isMicTesting) {
           stopSpeechRecognition();
           isMicTesting = false;
-          btn.textContent = '🎙️ マイク試聴';
+          btn.textContent = 'マイク試聴';
           return;
         }
         stopSpeechRecognition();
@@ -1953,17 +1947,17 @@
               ? 'マイクが許可されていません。ブラウザ設定でマイクを許可してください。'
               : '音声認識エラー: ' + ev.error;
             isMicTesting = false;
-            btn.textContent = '🎙️ マイク試聴';
+            btn.textContent = 'マイク試聴';
           };
           rec.onend = () => {
             isMicTesting = false;
-            btn.textContent = '🎙️ マイク試聴';
+            btn.textContent = 'マイク試聴';
           };
           speechRec = rec;
           rec.start();
         } catch (e) {
           isMicTesting = false;
-          btn.textContent = '🎙️ マイク試聴';
+          btn.textContent = 'マイク試聴';
           statusEl.textContent = 'マイクを開始できませんでした。';
         }
       }
@@ -1996,7 +1990,7 @@
           stopSpeechRecognition();
           isMicTesting = false;
           const testBtn = document.getElementById('btn-test-mic');
-          if (testBtn) testBtn.textContent = '🎙️ マイク試聴';
+          if (testBtn) testBtn.textContent = 'マイク試聴';
         }
         if (state.view === 'training' && viewName !== 'training' && state.session.active && !state.session.paused) {
           pauseSession();
@@ -2252,9 +2246,9 @@
 
         const subHint = document.getElementById('phase-prompt-sub');
         if (state.settings.voiceJudge && SpeechRecAPI) {
-          subHint.textContent = '声に出して答えてください（手動の「⭕ 正解 / ❌ 誤答」もいつでも押せます）';
+          subHint.textContent = '声に出して答えてください（手動の「正答 / 誤答」もいつでも押せます）';
         } else {
-          subHint.textContent = '時間内に呼称できたらスタッフが「⭕ 正解」を押してください';
+          subHint.textContent = '時間内に呼称できたら「正答」を押してください';
         }
 
         updateTimerVisual(state.settings.timeLimit, state.settings.timeLimit);
@@ -2359,7 +2353,7 @@
         });
 
         if (judgeMethod === 'voice') {
-          showToast('🎙️ 正解を認識：「' + (transcript || card.word) + '」');
+          showToast('正答を認識：「' + (transcript || card.word) + '」');
         }
         playSound('correct');
 
@@ -2415,9 +2409,9 @@
         // Populate feedback text
         const statusBadge = document.getElementById('feedback-status-badge');
         if (outcome === 'timeout') {
-          statusBadge.textContent = '⏰ 時間切れ — 正答を3回音読しましょう';
+          statusBadge.textContent = '時間切れ — 正答を3回音読しましょう';
         } else {
-          statusBadge.textContent = '❌ 誤答 — 正答を3回音読しましょう';
+          statusBadge.textContent = '誤答 — 正答を3回音読しましょう';
         }
         document.getElementById('feedback-reading').textContent = card.reading;
         document.getElementById('feedback-word').textContent = card.word;
@@ -2564,10 +2558,10 @@
         tbody.innerHTML = logs.map((r, i) => {
           const fm = FREQ_META[r.card.freq] || FREQ_META.mid;
           const statusHtml = r.outcome === 'correct'
-            ? '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">⭕ 正答</span>'
+            ? '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">正答</span>'
             : (r.outcome === 'timeout'
-              ? '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">⏰ 時間超過</span>'
-              : '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">❌ 誤答</span>');
+              ? '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">時間超過</span>'
+              : '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">誤答</span>');
           return `
             <tr class="hover:bg-slate-50">
               <td class="py-2.5 px-4 text-slate-500 font-mono">${i + 1}</td>
@@ -2577,7 +2571,7 @@
               <td class="py-2.5 px-4">${statusHtml}</td>
               <td class="py-2.5 px-4 font-mono text-slate-700">${r.outcome === 'timeout' ? '超過 (' + r.timeLimit.toFixed(1) + '秒)' : r.rt.toFixed(2) + '秒'}</td>
               <td class="py-2.5 px-4 text-xs ${r.transcript ? (r.outcome === 'correct' ? 'text-slate-700 font-medium' : 'text-rose-700 font-semibold') : 'text-slate-400'}">${r.transcript ? '「' + escapeHtml(r.transcript) + '」' : (state.settings.voiceJudge ? '（無応答）' : '—')}</td>
-              <td class="py-2.5 px-4 text-xs text-slate-600">${r.judgeMethod === 'voice' ? '🎙️ 音声' : (r.judgeMethod === 'timer' ? '⏰ 自動' : '👆 手動')}${r.judgeDetail ? ' <span class="text-slate-400">(' + escapeHtml(r.judgeDetail) + ')</span>' : ''}</td>
+              <td class="py-2.5 px-4 text-xs text-slate-600">${r.judgeMethod === 'voice' ? '音声' : (r.judgeMethod === 'timer' ? '自動' : '手動')}${r.judgeDetail ? ' <span class="text-slate-400">(' + escapeHtml(r.judgeDetail) + ')</span>' : ''}</td>
             </tr>
           `;
         }).join('');
@@ -2730,7 +2724,7 @@
             ? `<button type="button" data-delete-id="${c.id}" class="del-card-btn text-[10px] text-rose-500 hover:text-rose-700 font-bold" title="削除">✕</button>`
             : '';
           return `
-            <div class="relative bg-white border border-slate-300 rounded-xl p-2.5 text-center flex flex-col justify-between gap-1.5 shadow-sm hover:border-teal-500 transition">
+            <div class="relative bg-white border border-slate-300 rounded-xl p-2.5 text-center flex flex-col justify-between gap-1.5 hover:border-teal-500 transition">
               <div class="flex items-center justify-between gap-1 text-[10px]">
                 <span class="font-mono font-semibold text-slate-400">${getCardIndexCode(c)}</span>
                 <span class="font-bold px-1.5 py-0.5 rounded-full ${fm.badgeClass}">${fm.label}</span>
