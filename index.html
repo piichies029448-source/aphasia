@@ -594,7 +594,8 @@
                   <th class="py-2.5 px-4 font-semibold">モーラ</th>
                   <th class="py-2.5 px-4 font-semibold">結果</th>
                   <th class="py-2.5 px-4 font-semibold">反応時間</th>
-                  <th class="py-2.5 px-4 font-semibold">判定 / 認識語</th>
+                  <th class="py-2.5 px-4 font-semibold">発言内容（音声認識）</th>
+                  <th class="py-2.5 px-4 font-semibold">判定方法</th>
                 </tr>
               </thead>
               <tbody id="results-table-body" class="divide-y divide-slate-100"></tbody>
@@ -717,11 +718,11 @@
         {"id": "h01", "word": "犬", "reading": "いぬ", "mora": 2, "freq": "high", "category": "動物", "visual": "🐶"},
         {"id": "h02", "word": "猫", "reading": "ねこ", "mora": 2, "freq": "high", "category": "動物", "visual": "🐱"},
         {"id": "h03", "word": "鳥", "reading": "とり", "mora": 2, "freq": "high", "category": "動物", "visual": "🐦"},
-        {"id": "h04", "word": "魚", "reading": "さかな", "mora": 3, "freq": "high", "category": "動物", "visual": "🐟"},
+        {"id": "h04", "word": "魚", "reading": "さかな", "mora": 3, "freq": "high", "category": "動物", "visual": "🐟", "aliases": ["チヌ", "ちぬ"]},
         {"id": "h05", "word": "馬", "reading": "うま", "mora": 2, "freq": "high", "category": "動物", "visual": "🐴"},
         {"id": "h06", "word": "牛", "reading": "うし", "mora": 2, "freq": "high", "category": "動物", "visual": "🐄"},
         {"id": "h07", "word": "豚", "reading": "ぶた", "mora": 2, "freq": "high", "category": "動物", "visual": "🐷"},
-        {"id": "h08", "word": "虫", "reading": "むし", "mora": 2, "freq": "high", "category": "生き物", "visual": "🐛"},
+        {"id": "h08", "word": "虫", "reading": "むし", "mora": 2, "freq": "high", "category": "生き物", "visual": "🐛", "aliases": ["カナブン", "かなぶん"]},
         {"id": "h09", "word": "猿", "reading": "さる", "mora": 2, "freq": "high", "category": "動物", "visual": "🐒"},
         {"id": "h10", "word": "熊", "reading": "くま", "mora": 2, "freq": "high", "category": "動物", "visual": "🐻"},
         {"id": "h11", "word": "手", "reading": "て", "mora": 1, "freq": "high", "category": "身体", "visual": "✋"},
@@ -736,7 +737,7 @@
         {"id": "h20", "word": "心臓", "reading": "しんぞう", "mora": 4, "freq": "high", "category": "身体", "visual": "🫀"},
         {"id": "h21", "word": "骨", "reading": "ほね", "mora": 2, "freq": "high", "category": "身体", "visual": "🦴"},
         {"id": "h22", "word": "脳", "reading": "のう", "mora": 2, "freq": "high", "category": "身体", "visual": "🧠"},
-        {"id": "h23", "word": "花", "reading": "はな", "mora": 2, "freq": "high", "category": "自然", "visual": "🌸"},
+        {"id": "h23", "word": "花", "reading": "はな", "mora": 2, "freq": "high", "category": "自然", "visual": "🌸", "aliases": ["桜", "さくら"]},
         {"id": "h24", "word": "太陽", "reading": "たいよう", "mora": 4, "freq": "high", "category": "自然", "visual": "☀️"},
         {"id": "h25", "word": "月", "reading": "つき", "mora": 2, "freq": "high", "category": "自然", "visual": "🌙"},
         {"id": "h26", "word": "星", "reading": "ほし", "mora": 2, "freq": "high", "category": "自然", "visual": "⭐"},
@@ -907,7 +908,7 @@
         {"id": "m91", "word": "野球", "reading": "やきゅう", "mora": 3, "freq": "mid", "category": "スポーツ", "visual": "⚾"},
         {"id": "m92", "word": "バスケットボール", "reading": "ばすけっとぼーる", "mora": 8, "freq": "mid", "category": "スポーツ", "visual": "🏀"},
         {"id": "m93", "word": "テニス", "reading": "てにす", "mora": 3, "freq": "mid", "category": "スポーツ", "visual": "🎾"},
-        {"id": "m94", "word": "スキー", "reading": "すきー", "mora": 3, "freq": "mid", "category": "スポーツ", "visual": "🎿"},
+        {"id": "m94", "word": "スキー", "reading": "すきー", "mora": 3, "freq": "mid", "category": "スポーツ", "visual": "🎿", "aliases": ["スキー板", "すきー板", "すきーいた"]},
         {"id": "m95", "word": "テント", "reading": "てんと", "mora": 3, "freq": "mid", "category": "アウトドア", "visual": "⛺"},
         {"id": "m96", "word": "風船", "reading": "ふうせん", "mora": 4, "freq": "mid", "category": "玩具", "visual": "🎈"},
         {"id": "m97", "word": "プレゼント", "reading": "ぷれぜんと", "mora": 5, "freq": "mid", "category": "日用品", "visual": "🎁"},
@@ -990,7 +991,7 @@
         {"id": "l74", "word": "ヨット", "reading": "よっと", "mora": 3, "freq": "low", "category": "乗り物", "visual": "⛵"},
         {"id": "l75", "word": "カヌー", "reading": "かぬー", "mora": 3, "freq": "low", "category": "乗り物", "visual": "🛶"},
         {"id": "l76", "word": "トラクター", "reading": "とらくたー", "mora": 5, "freq": "low", "category": "乗り物", "visual": "🚜"},
-        {"id": "l77", "word": "ケーブルカー", "reading": "けーぶるかー", "mora": 6, "freq": "low", "category": "乗り物", "visual": "🚡"},
+        {"id": "l77", "word": "ケーブルカー", "reading": "けーぶるかー", "mora": 6, "freq": "low", "category": "乗り物", "visual": "🚡", "aliases": ["ロープウェイ", "ろーぷうぇい", "ロープウェー", "ろーぷうぇー"]},
         {"id": "l78", "word": "風鈴", "reading": "ふうりん", "mora": 4, "freq": "low", "category": "伝統品", "visual": "🎐"},
         {"id": "l79", "word": "提灯", "reading": "ちょうちん", "mora": 4, "freq": "low", "category": "伝統品", "visual": "🏮"},
         {"id": "l80", "word": "扇子", "reading": "せんす", "mora": 3, "freq": "low", "category": "伝統品", "visual": "🪭"},
@@ -1530,144 +1531,370 @@
         }
       }
 
-      // ==================== SPEECH RECOGNITION (AUTO-SCORING) ====================
+      // ==================== SPEECH RECOGNITION (AUTO-SCORING & LOW LATENCY) ====================
+      const VOWEL_ROW_MAP = {
+        'あ':'あ','か':'あ','が':'あ','さ':'あ','ざ':'あ','た':'あ','だ':'あ','な':'あ','は':'あ','ば':'あ','ぱ':'あ','ま':'あ','や':'あ','ら':'あ','わ':'あ','ゃ':'あ','ぁ':'あ','ゎ':'あ',
+        'い':'い','き':'い','ぎ':'い','し':'い','じ':'い','ち':'い','ぢ':'い','に':'い','ひ':'い','び':'い','ぴ':'い','み':'い','り':'い','ぃ':'い',
+        'う':'う','く':'う','ぐ':'う','す':'う','ず':'う','つ':'う','づ':'う','ぬ':'う','ふ':'う','ぶ':'う','ぷ':'う','む':'う','ゆ':'う','る':'う','ゅ':'う','ぅ':'う','ゔ':'う',
+        'え':'え','け':'え','げ':'え','せ':'え','ぜ':'え','て':'え','で':'え','ね':'え','へ':'え','べ':'え','ぺ':'え','め':'え','れ':'え','ぇ':'え',
+        'お':'お','こ':'お','ご':'お','そ':'お','ぞ':'お','と':'お','ど':'お','の':'お','ほ':'お','ぼ':'お','ぽ':'お','も':'お','よ':'お','ろ':'お','を':'お','ょ':'お','ぉ':'お'
+      };
+      const O_ROW_CHARS = new Set(['お','こ','ご','そ','ぞ','と','ど','の','ほ','ぼ','ぽ','も','よ','ろ','を','ょ','ぉ']);
+      const E_ROW_CHARS = new Set(['え','け','げ','せ','ぜ','て','で','ね','へ','べ','ぺ','め','れ','ぇ']);
+
+      function katakanaToHiragana(str) {
+        return (str || '').replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+      }
+
+      function stripJaPunct(str) {
+        return (str || '').trim().toLowerCase().replace(/[\s、。,.!！?？・「」『』（）()〜~―\-]+/g, '');
+      }
+
+      function expandLongVowels(hira) {
+        let out = '';
+        for (let i = 0; i < hira.length; i++) {
+          const ch = hira[i];
+          if (ch === 'ー' && out.length > 0) {
+            const prev = out[out.length - 1];
+            out += VOWEL_ROW_MAP[prev] || '';
+          } else if (ch !== 'ー') {
+            out += ch;
+          }
+        }
+        return out;
+      }
+
       function normalizeJa(str) {
         if (!str) return '';
-        // Katakana -> Hiragana, remove whitespace/punctuation
-        return str
-          .trim()
-          .toLowerCase()
-          .replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60))
-          .replace(/[\s、。,.!！?？・「」『』（）()〜~ー―\-]+/g, '');
+        // Katakana -> Hiragana, expand long vowel mark ー into preceding vowel (e.g., ノー -> のお)
+        return expandLongVowels(katakanaToHiragana(stripJaPunct(str)));
+      }
+
+      function toPhoneticKeyJa(str) {
+        // Normalize Japanese long-vowel orthographic pairs: おう↔おお↔おー, えい↔ええ↔えー
+        const expanded = normalizeJa(str);
+        if (!expanded) return '';
+        let out = '';
+        for (let i = 0; i < expanded.length; i++) {
+          const ch = expanded[i];
+          const prev = i > 0 ? expanded[i - 1] : '';
+          if (ch === 'う' && O_ROW_CHARS.has(prev)) {
+            out += 'お';
+          } else if (ch === 'い' && E_ROW_CHARS.has(prev)) {
+            out += 'え';
+          } else {
+            out += ch;
+          }
+        }
+        return out;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 別解（正答の選択肢）マップ：既存localStorageデータでも即時反映されるようID紐付け
+      const ANSWER_ALIASES = {
+        h04: ['チヌ', 'ちぬ'],
+        h08: ['カナブン', 'かなぶん'],
+        h23: ['桜', 'さくら'],
+        m94: ['スキー板', 'すきー板', 'すきーいた'],
+        l77: ['ロープウェイ', 'ろーぷうぇい', 'ロープウェー', 'ろーぷうぇー'],
+      };
+
+      function getAcceptedAnswerItems(card) {
+        const items = [];
+        if (card.word) items.push({ text: card.word, kind: 'exact' });
+        if (card.reading) items.push({ text: card.reading, kind: 'exact' });
+        const aliasSet = new Set();
+        if (Array.isArray(card.aliases)) card.aliases.forEach(a => aliasSet.add(a));
+        if (card.id && Array.isArray(ANSWER_ALIASES[card.id])) {
+          ANSWER_ALIASES[card.id].forEach(a => aliasSet.add(a));
+        }
+        aliasSet.forEach(a => {
+          if (a) items.push({ text: a, kind: 'alias' });
+        });
+        return items;
+      }
+
+      function matchTargetInfo(transcript, card, mode) {
+        const normT = normalizeJa(transcript);
+        if (!normT) return { matched: false, detail: '' };
+        const phonT = toPhoneticKeyJa(transcript);
+        const rawT = transcript.replace(/[\s、。,.!！?？・]+/g, '').toLowerCase();
+        const items = getAcceptedAnswerItems(card);
+
+        for (const item of items) {
+          const cand = item.text;
+          const normCand = normalizeJa(cand);
+          const phonCand = toPhoneticKeyJa(cand);
+          const rawCand = cand.toLowerCase();
+          if (mode === 'strict') {
+            if ((normCand && normT === normCand) || (rawCand && rawT === rawCand)) {
+              return { matched: true, detail: item.kind === 'alias' ? '別解一致' : '一致' };
+            }
+            if (phonCand && phonT === phonCand) {
+              return { matched: true, detail: item.kind === 'alias' ? '別解(長音補正)' : '長音・母音補正' };
+            }
+          } else {
+            // Flexible: check inclusion so filler words like "あ、いぬ" or "いぬです" match
+            if ((normCand && normT.includes(normCand)) || (rawCand && rawT.includes(rawCand))) {
+              return { matched: true, detail: item.kind === 'alias' ? '別解一致' : '一致' };
+            }
+            if (phonCand && phonT.includes(phonCand)) {
+              return { matched: true, detail: item.kind === 'alias' ? '別解(長音補正)' : '長音・母音補正' };
+            }
+          }
+        }
+        return { matched: false, detail: '' };
       }
 
       function isMatchTarget(transcript, card, mode) {
-        const normT = normalizeJa(transcript);
-        if (!normT) return false;
-        const normWord = normalizeJa(card.word);
-        const normRead = normalizeJa(card.reading);
+        return matchTargetInfo(transcript, card, mode).matched;
+      }
 
-        // Also handle common homophone/long-vowel variations gently
-        const rawT = transcript.replace(/[\s、。,.!！?？・]+/g, '').toLowerCase();
-        const rawWord = (card.word || '').toLowerCase();
-        const rawRead = (card.reading || '').toLowerCase();
+      // Persistent SpeechRecognition state (keeps mic alive across cards to eliminate restart lag)
+      let speechRecRunning = false;
+      let speechRecActiveCard = null;
+      let speechRecResultOffset = 0;
+      let speechRecTotalResults = 0;
+      let speechRecOnStartWaiters = [];
+      let speechRecPendingGrace = false;
+      let imagePreloadCache = new Map();
 
-        if (mode === 'strict') {
-          return normT === normWord || normT === normRead || rawT === rawWord || rawT === rawRead;
+      function preloadImage(src) {
+        if (!src) return Promise.resolve();
+        if (imagePreloadCache.has(src)) return imagePreloadCache.get(src);
+        const p = new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            if (typeof img.decode === 'function') {
+              img.decode().then(() => resolve()).catch(() => resolve());
+            } else {
+              resolve();
+            }
+          };
+          img.onerror = () => resolve();
+          img.src = src;
+        });
+        imagePreloadCache.set(src, p);
+        return p;
+      }
+
+      function preloadUpcomingCards(startIndex, count = 5) {
+        if (!state.session || !state.session.deck) return;
+        const end = Math.min(state.session.deck.length, startIndex + count);
+        for (let i = startIndex; i < end; i++) {
+          const c = state.session.deck[i];
+          if (c && c.imageData) preloadImage(c.imageData);
         }
-        // Flexible: check inclusion so filler words like "あ、いぬ" or "いぬです" match
-        if (normWord && normT.includes(normWord)) return true;
-        if (normRead && normT.includes(normRead)) return true;
-        if (rawWord && rawT.includes(rawWord)) return true;
-        if (rawRead && rawT.includes(rawRead)) return true;
-        return false;
+      }
+
+      function resolveSpeechStartWaiters() {
+        const waiters = speechRecOnStartWaiters;
+        speechRecOnStartWaiters = [];
+        waiters.forEach(fn => {
+          try { fn(); } catch (e) {}
+        });
       }
 
       function stopSpeechRecognition() {
+        speechRecActiveCard = null;
+        speechRecRunning = false;
+        speechRecResultOffset = 0;
+        speechRecTotalResults = 0;
+        resolveSpeechStartWaiters();
         if (speechRec) {
           try {
             speechRec.onresult = null;
             speechRec.onerror = null;
             speechRec.onend = null;
+            speechRec.onstart = null;
             speechRec.abort();
           } catch (e) {}
           speechRec = null;
         }
       }
 
-      function startSpeechRecognitionForCard(card) {
-        stopSpeechRecognition();
+      function ensurePersistentSpeechRecognition() {
+        if (!state.settings.voiceJudge || !SpeechRecAPI) {
+          return Promise.resolve(false);
+        }
+        if (speechRec && speechRecRunning) {
+          return Promise.resolve(true);
+        }
+        if (speechRec) {
+          return new Promise((resolve) => {
+            const done = () => { clearTimeout(t); resolve(true); };
+            const t = setTimeout(() => resolve(true), 700);
+            speechRecOnStartWaiters.push(done);
+          });
+        }
+
+        return new Promise((resolve) => {
+          let settled = false;
+          const finishWait = (ok) => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(safetyTimer);
+              resolve(ok);
+            }
+          };
+          const safetyTimer = setTimeout(() => finishWait(true), 700);
+
+          try {
+            const rec = new SpeechRecAPI();
+            rec.lang = 'ja-JP';
+            rec.interimResults = true;
+            rec.continuous = true;
+            rec.maxAlternatives = 5;
+
+            rec.onstart = () => {
+              speechRecRunning = true;
+              speechRecResultOffset = 0;
+              speechRecTotalResults = 0;
+              resolveSpeechStartWaiters();
+              finishWait(true);
+            };
+
+            rec.onresult = (event) => {
+              speechRecTotalResults = event.results.length;
+              if (!state.session.active || state.session.paused || state.session.phase !== 'answering') {
+                speechRecResultOffset = event.results.length;
+                return;
+              }
+              const card = speechRecActiveCard;
+              if (!card) return;
+
+              const startIdx = Math.max(0, Math.min(speechRecResultOffset, event.results.length));
+              let combinedText = '';
+              const alternatives = [];
+              for (let i = startIdx; i < event.results.length; i++) {
+                const res = event.results[i];
+                if (res[0] && res[0].transcript) {
+                  combinedText += res[0].transcript;
+                }
+                for (let j = 0; j < res.length; j++) {
+                  if (res[j] && res[j].transcript) {
+                    alternatives.push(res[j].transcript);
+                  }
+                }
+              }
+
+              const transEl = document.getElementById('sr-transcript-text');
+              const statusLbl = document.getElementById('sr-status-label');
+              const dotEl = document.getElementById('sr-dot');
+
+              if (combinedText.trim()) {
+                lastTranscript = combinedText.trim();
+                if (transEl) transEl.textContent = '「' + lastTranscript + '」';
+              }
+
+              let matchRes = { matched: false, detail: '' };
+              for (const alt of alternatives) {
+                const info = matchTargetInfo(alt, card, state.settings.voiceMatchMode);
+                if (info.matched) {
+                  matchRes = info;
+                  break;
+                }
+              }
+              if (!matchRes.matched && combinedText) {
+                matchRes = matchTargetInfo(combinedText, card, state.settings.voiceMatchMode);
+              }
+
+              if (matchRes.matched) {
+                if (statusLbl) statusLbl.textContent = '正解を認識！';
+                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                speechRecResultOffset = event.results.length;
+                speechRecActiveCard = null;
+                markCorrect('voice', lastTranscript, matchRes.detail);
+              }
+            };
+
+            rec.onerror = (ev) => {
+              const statusLbl = document.getElementById('sr-status-label');
+              const dotEl = document.getElementById('sr-dot');
+              if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+                if (statusLbl) statusLbl.textContent = 'マイク未許可（手動判定を使用）';
+                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-slate-400';
+                showToast('マイクの使用が許可されていません。手動ボタンで判定してください');
+                finishWait(false);
+              } else if (ev.error !== 'no-speech' && ev.error !== 'aborted') {
+                if (statusLbl) statusLbl.textContent = '認識待機エラー（手動併用可）';
+                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-500';
+              }
+            };
+
+            rec.onend = () => {
+              speechRecRunning = false;
+              speechRecResultOffset = 0;
+              speechRecTotalResults = 0;
+              if (speechRec === rec) {
+                speechRec = null;
+              }
+              // Seamlessly restart during active session so next cards stay instant
+              if (state.session.active && !state.session.paused && state.settings.voiceJudge && SpeechRecAPI) {
+                // Avoid restarting during autoTts feedback playback to prevent self-scoring
+                if (state.session.phase === 'feedback' && state.settings.autoTts) return;
+                setTimeout(() => {
+                  if (state.session.active && !state.session.paused && state.settings.voiceJudge && !speechRec) {
+                    ensurePersistentSpeechRecognition();
+                  }
+                }, 40);
+              }
+            };
+
+            speechRec = rec;
+            rec.start();
+          } catch (e) {
+            speechRec = null;
+            speechRecRunning = false;
+            finishWait(false);
+          }
+        });
+      }
+
+      function attachCardToSpeechRecognition(card) {
         const liveBox = document.getElementById('sr-live-box');
         const statusLbl = document.getElementById('sr-status-label');
         const transEl = document.getElementById('sr-transcript-text');
         const dotEl = document.getElementById('sr-dot');
         lastTranscript = '';
+        speechRecPendingGrace = false;
 
         if (!state.settings.voiceJudge || !SpeechRecAPI) {
           if (liveBox) liveBox.classList.add('hidden');
-          return;
+          return Promise.resolve(false);
         }
 
         if (liveBox) liveBox.classList.remove('hidden');
-        if (statusLbl) statusLbl.textContent = '音声認識中…';
+        if (statusLbl) statusLbl.textContent = speechRecRunning ? '音声認識中…' : 'マイク準備中…';
         if (transEl) transEl.textContent = '（お話しください）';
         if (dotEl) {
-          dotEl.className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
+          dotEl.className = speechRecRunning
+            ? 'w-2 h-2 rounded-full bg-rose-500 animate-pulse'
+            : 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
         }
 
-        try {
-          const rec = new SpeechRecAPI();
-          rec.lang = 'ja-JP';
-          rec.interimResults = true;
-          rec.continuous = true;
-          rec.maxAlternatives = 3;
+        speechRecActiveCard = card;
+        speechRecResultOffset = speechRecTotalResults;
+        return ensurePersistentSpeechRecognition().then((ok) => {
+          if (ok && speechRecActiveCard === card) {
+            if (statusLbl) statusLbl.textContent = '音声認識中…';
+            if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
+          }
+          return ok;
+        });
+      }
 
-          rec.onresult = (event) => {
-            if (!state.session.active || state.session.paused || state.session.phase !== 'answering') return;
-
-            let combinedText = '';
-            const alternatives = [];
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-              const res = event.results[i];
-              if (res[0] && res[0].transcript) {
-                combinedText += res[0].transcript;
-              }
-              for (let j = 0; j < res.length; j++) {
-                if (res[j] && res[j].transcript) {
-                  alternatives.push(res[j].transcript);
-                }
-              }
-            }
-
-            if (combinedText) {
-              lastTranscript = combinedText.trim();
-              if (transEl) transEl.textContent = '「' + lastTranscript + '」';
-            }
-
-            // Check match against all alternatives
-            const matched = alternatives.some(alt =>
-              isMatchTarget(alt, card, state.settings.voiceMatchMode)
-            ) || isMatchTarget(combinedText, card, state.settings.voiceMatchMode);
-
-            if (matched) {
-              if (statusLbl) statusLbl.textContent = '正解を認識！';
-              if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500';
-              stopSpeechRecognition();
-              markCorrect('voice', lastTranscript);
-            }
-          };
-
-          rec.onerror = (ev) => {
-            if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-              if (statusLbl) statusLbl.textContent = 'マイク未許可（手動判定を使用）';
-              if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-slate-400';
-              showToast('マイクの使用が許可されていません。手動ボタンで判定してください');
-            } else if (ev.error !== 'no-speech' && ev.error !== 'aborted') {
-              if (statusLbl) statusLbl.textContent = '認識待機エラー（手動併用可）';
-              if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-500';
-            }
-          };
-
-          rec.onend = () => {
-            // Restart if still waiting for answer on the same card
-            if (
-              state.session.active &&
-              !state.session.paused &&
-              state.session.phase === 'answering' &&
-              state.settings.voiceJudge &&
-              speechRec === rec
-            ) {
-              try {
-                rec.start();
-              } catch (e) {}
-            }
-          };
-
-          speechRec = rec;
-          rec.start();
-        } catch (e) {
-          if (statusLbl) statusLbl.textContent = '音声認識を開始できませんでした';
-        }
+      // Compatibility wrapper
+      function startSpeechRecognitionForCard(card) {
+        return attachCardToSpeechRecognition(card);
       }
 
       function updateSpeechSupportBadge() {
@@ -1926,6 +2153,7 @@
         };
 
         switchView('training');
+        preloadUpcomingCards(0, 6);
         loadCurrentCard();
       }
 
@@ -1971,14 +2199,23 @@
         document.getElementById('train-limit-badge').textContent =
           '制限 ' + Number(state.settings.timeLimit).toFixed(1) + '秒';
 
-        // Visual
+        // Visual + preload next cards
+        const loadToken = (state.session.loadToken || 0) + 1;
+        state.session.loadToken = loadToken;
+        preloadUpcomingCards(state.session.index + 1, 5);
+
         const emojiEl = document.getElementById('card-visual-emoji');
         const imgEl = document.getElementById('card-visual-img');
+        let imgReadyPromise = Promise.resolve();
         if (card.imageData) {
           emojiEl.classList.add('hidden');
-          imgEl.src = card.imageData;
           imgEl.alt = card.word;
-          imgEl.classList.remove('hidden');
+          imgReadyPromise = preloadImage(card.imageData).then(() => {
+            if (state.session.loadToken === loadToken) {
+              imgEl.src = card.imageData;
+              imgEl.classList.remove('hidden');
+            }
+          });
         } else {
           imgEl.classList.add('hidden');
           emojiEl.textContent = card.visual || '🗂️';
@@ -2021,8 +2258,17 @@
         }
 
         updateTimerVisual(state.settings.timeLimit, state.settings.timeLimit);
-        startCountdownLoop();
-        startSpeechRecognitionForCard(card);
+        const recReadyPromise = attachCardToSpeechRecognition(card);
+        const safetyReady = new Promise(resolve => setTimeout(resolve, 650));
+
+        // Start timer only after the picture is decoded & mic is ready (capped at 650ms)
+        Promise.race([Promise.all([imgReadyPromise, recReadyPromise]), safetyReady]).then(() => {
+          if (!state.session.active || state.session.paused || state.session.phase !== 'answering') return;
+          if (state.session.loadToken !== loadToken) return;
+          state.session.cardStartTime = performance.now();
+          state.session.elapsedBeforePause = 0;
+          startCountdownLoop();
+        });
       }
 
       function updateTimerVisual(remaining, total) {
@@ -2053,6 +2299,16 @@
           updateTimerVisual(remainingMs / 1000, state.settings.timeLimit);
 
           if (remainingMs <= 0) {
+            if (state.settings.voiceJudge && SpeechRecAPI && lastTranscript && !speechRecPendingGrace) {
+              speechRecPendingGrace = true;
+              clearTimers();
+              setTimeout(() => {
+                if (state.session.active && !state.session.paused && state.session.phase === 'answering') {
+                  handleTimeout();
+                }
+              }, 250);
+              return;
+            }
             handleTimeout();
           }
         }, 50);
@@ -2081,10 +2337,11 @@
         }
       }
 
-      function markCorrect(judgeMethod = 'manual', transcript = '') {
+      function markCorrect(judgeMethod = 'manual', transcript = '', judgeDetail = '') {
         if (!state.session.active || state.session.paused || state.session.phase !== 'answering') return;
         clearTimers();
-        stopSpeechRecognition();
+        speechRecActiveCard = null;
+        speechRecResultOffset = speechRecTotalResults;
         const card = state.session.deck[state.session.index];
         const elapsedSec = Math.min(
           state.settings.timeLimit,
@@ -2097,6 +2354,7 @@
           rt: Number(elapsedSec.toFixed(2)),
           timeLimit: state.settings.timeLimit,
           judgeMethod: judgeMethod === 'voice' ? 'voice' : 'manual',
+          judgeDetail: judgeDetail || (judgeMethod === 'voice' ? '一致' : '手動'),
           transcript: transcript || lastTranscript || ''
         });
 
@@ -2127,7 +2385,11 @@
 
       function enterFeedbackPhase(outcome, rtSec) {
         clearTimers();
-        stopSpeechRecognition();
+        speechRecActiveCard = null;
+        speechRecResultOffset = speechRecTotalResults;
+        if (state.settings.autoTts) {
+          stopSpeechRecognition();
+        }
         state.session.phase = 'feedback';
         state.session.repCount = 0;
 
@@ -2138,6 +2400,7 @@
           rt: rtSec,
           timeLimit: state.settings.timeLimit,
           judgeMethod: outcome === 'timeout' ? 'timer' : 'manual',
+          judgeDetail: outcome === 'timeout' ? '時間超過' : '手動誤答',
           transcript: lastTranscript || ''
         });
 
@@ -2280,9 +2543,12 @@
           retryMissedBtn.classList.add('hidden');
         }
 
-        // Build Charting Summary Text
+        // Build Charting Summary Text (includes patient utterances for error analysis)
         const missedWordsStr = missedLogs.length > 0
-          ? missedLogs.map(r => `${r.card.word}(${r.card.reading})`).join('、')
+          ? missedLogs.map(r => {
+              const utt = r.transcript ? `「${r.transcript}」` : '無応答';
+              return `${r.card.word}(${r.card.reading})[${utt}]`;
+            }).join('、')
           : 'なし';
         const today = new Date();
         const dateStr = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`;
@@ -2310,7 +2576,8 @@
               <td class="py-2.5 px-4 text-slate-600">${r.card.mora}</td>
               <td class="py-2.5 px-4">${statusHtml}</td>
               <td class="py-2.5 px-4 font-mono text-slate-700">${r.outcome === 'timeout' ? '超過 (' + r.timeLimit.toFixed(1) + '秒)' : r.rt.toFixed(2) + '秒'}</td>
-              <td class="py-2.5 px-4 text-xs text-slate-600">${r.judgeMethod === 'voice' ? '🎙️ 音声' : (r.judgeMethod === 'timer' ? '⏰ 自動' : '👆 手動')}${r.transcript ? ' <span class="text-slate-400">(' + r.transcript + ')</span>' : ''}</td>
+              <td class="py-2.5 px-4 text-xs ${r.transcript ? (r.outcome === 'correct' ? 'text-slate-700 font-medium' : 'text-rose-700 font-semibold') : 'text-slate-400'}">${r.transcript ? '「' + escapeHtml(r.transcript) + '」' : (state.settings.voiceJudge ? '（無応答）' : '—')}</td>
+              <td class="py-2.5 px-4 text-xs text-slate-600">${r.judgeMethod === 'voice' ? '🎙️ 音声' : (r.judgeMethod === 'timer' ? '⏰ 自動' : '👆 手動')}${r.judgeDetail ? ' <span class="text-slate-400">(' + escapeHtml(r.judgeDetail) + ')</span>' : ''}</td>
             </tr>
           `;
         }).join('');
@@ -2398,7 +2665,7 @@
       function exportCsv() {
         const logs = state.session.results;
         if (!logs || logs.length === 0) return;
-        const header = ['番号', '単語', 'よみ', '頻度帯', 'モーラ数', 'カテゴリー', '結果', '反応時間(秒)', '制限時間(秒)', '判定方法', '音声認識テキスト'];
+        const header = ['番号', '単語', 'よみ', '頻度帯', 'モーラ数', 'カテゴリー', '結果', '反応時間(秒)', '制限時間(秒)', '判定方法', '判定詳細', '発言内容（音声認識）'];
         const rows = logs.map((r, i) => [
           i + 1,
           r.card.word,
@@ -2410,7 +2677,8 @@
           r.rt.toFixed(2),
           r.timeLimit.toFixed(1),
           r.judgeMethod === 'voice' ? '音声認識' : (r.judgeMethod === 'timer' ? '自動時間超過' : '手動'),
-          r.transcript || ''
+          r.judgeDetail || '',
+          r.transcript ? r.transcript : (state.settings.voiceJudge ? '無応答' : '')
         ]);
         const csv = '\uFEFF' + [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
